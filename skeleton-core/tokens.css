@@ -1,0 +1,21 @@
+/* skeleton-core/tokens.css — shared Halloween theme tokens.
+   One skeleton, two faces: both apps import this file. */
+
+:root {
+  --bg: #120b1a;        /* dark violet-black background */
+  --bg-raised: #1c1226; /* card / panel surface */
+  --ink: #e8e2f0;       /* bone-white text */
+  --accent: #ff7a1a;    /* Halloween orange */
+  --accent-2: #7a3cff;  /* deep purple (playful UI) */
+  --muted: #8a7f9e;     /* dim text / borders */
+  --danger: #ff3355;    /* high severity / errors */
+  --warn: #ffb347;      /* amber / medium severity */
+  --ok: #3ddc84;        /* success / terminal green */
+
+  --display-font: "Copperplate", "Palatino Linotype", "Georgia", serif;
+  --mono-font: "IBM Plex Mono", "Courier New", monospace;
+
+  --radius-sharp: 0;     /* terminal UI */
+  --radius-soft: 20px;   /* playful UI */
+  --speed: 0.25s;
+}

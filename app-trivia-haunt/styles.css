@@ -1,0 +1,116 @@
+/* app-trivia-haunt/styles.css -- playful/game style, extends tokens.css */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--display-font);
+  min-height: 100vh;
+  padding: 0 0 2rem;
+}
+
+.site-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 1.2rem 2rem;
+  border-bottom: 2px solid var(--accent-2);
+}
+.site-header h1 {
+  margin: 0;
+  font-size: 1.6rem;
+  color: var(--accent);
+  letter-spacing: 0.03em;
+}
+.score-tracker {
+  font-family: var(--mono-font);
+  font-size: 0.85rem;
+  color: var(--ink);
+  display: flex;
+  gap: 1rem;
+}
+.score-tracker span { color: var(--accent-2); }
+
+main { max-width: 760px; margin: 0 auto; padding: 1.5rem 2rem; }
+
+.progress-container {
+  height: 10px;
+  background: var(--bg-raised);
+  border-radius: var(--radius-soft);
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+}
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent-2), var(--accent));
+  border-radius: var(--radius-soft);
+  transition: width var(--speed) ease;
+}
+
+.card {
+  background: var(--bg-raised);
+  border-radius: var(--radius-soft);
+  padding: 2rem;
+  box-shadow: 0 4px 18px rgba(122, 60, 255, 0.25);
+  transition: transform var(--speed) ease, box-shadow var(--speed) ease;
+}
+.card:hover { transform: translateY(-2px); }
+.card h2 { color: var(--accent); font-size: 1.3rem; margin-top: 0; }
+.hidden { display: none; }
+
+.start-card { text-align: center; }
+.start-card .btn-primary { display: block; margin: 0.8rem auto; min-width: 260px; }
+
+.btn-primary, .btn-secondary {
+  font-family: var(--display-font);
+  font-size: 1rem;
+  padding: 0.65rem 1.5rem;
+  border-radius: var(--radius-soft);
+  cursor: pointer;
+  transition: background var(--speed) ease, color var(--speed) ease;
+}
+.btn-primary {
+  background: var(--accent);
+  color: var(--bg);
+  border: 2px solid var(--accent);
+}
+.btn-primary:hover { background: var(--accent-2); border-color: var(--accent-2); }
+.btn-secondary {
+  background: none;
+  color: var(--accent);
+  border: 2px solid var(--accent);
+  display: block;
+  margin: 1rem auto 0;
+}
+.btn-secondary:hover { background: var(--accent); color: var(--bg); }
+.question-num { font-family: var(--mono-font); font-size: 0.75rem; color: var(--muted); margin-bottom: 0.5rem; }
+.question-text { font-size: 1.15rem; color: var(--ink); margin: 0.4rem 0 1.2rem; line-height: 1.5; }
+.options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.opt-btn { background: var(--bg); border: 2px solid var(--accent-2); color: var(--ink); font-family: var(--display-font); font-size: 0.9rem; padding: 0.65rem 1rem; border-radius: 12px; cursor: pointer; text-align: left; transition: background var(--speed), border-color var(--speed); }
+.opt-btn:hover:not(:disabled) { background: var(--accent-2); color: var(--bg); }
+.opt-btn.correct { background: var(--ok); border-color: var(--ok); color: var(--bg); }
+.opt-btn.wrong { background: var(--danger); border-color: var(--danger); color: var(--bg); }
+.opt-btn:disabled { cursor: not-allowed; opacity: 0.7; }
+.feedback { margin-top: 1rem; font-size: 0.88rem; padding: 0.6rem 0.9rem; border-radius: 10px; }
+.feedback.ok-fb { background: rgba(61,220,132,0.12); color: var(--ok); }
+.feedback.bad-fb { background: rgba(255,51,85,0.12); color: var(--danger); }
+#clue-input { display: block; width: 100%; background: var(--bg); border: 2px solid var(--accent-2); border-radius: 12px; color: var(--ink); font-family: var(--display-font); font-size: 1rem; padding: 0.65rem 1rem; margin: 0.8rem 0; outline: none; }
+#clue-input:focus { border-color: var(--accent); }
+.log-panel { margin-top: 2rem; border: 1px solid var(--accent-2); border-radius: 12px; padding: 0.6rem 1rem; }
+.log-header { color: var(--accent); letter-spacing: 0.08em; font-size: 0.75rem; margin-bottom: 0.4rem; text-transform: uppercase; font-family: var(--mono-font); }
+.log-output { color: var(--muted); font-size: 0.72rem; font-family: var(--mono-font); line-height: 1.6; max-height: 100px; overflow-y: auto; }
+#verdict-title { font-size: 1.5rem; color: var(--accent); }
+#verdict-body { font-size: 1rem; color: var(--ink); margin: 0.5rem 0 1.2rem; }
+#restart-btn { margin: 0 auto; display: block; }
+
+.site-footer {
+  margin-top: 2rem;
+  padding: 1rem 2rem;
+  border-top: 2px solid var(--accent-2);
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-align: center;
+  font-family: var(--mono-font);
+}

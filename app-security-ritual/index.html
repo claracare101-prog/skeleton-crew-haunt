@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Security Ritual -- Skeleton Crew</title>
+  <link rel="stylesheet" href="../skeleton-core/tokens.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <h1>SECURITY RITUAL</h1>
+    <p class="subtitle">Heuristic scan only -- not a full audit</p>
+  </header>
+
+  <main>
+    <section class="input-panel">
+      <label for="scan-input">Paste file contents, URL, or config snippet:</label>
+      <textarea id="scan-input" spellcheck="false" placeholder="Paste text to scan..."></textarea>
+      <button id="scan-btn">Summon the Scan</button>
+    </section>
+    <section id="results-panel" class="results-panel hidden">
+      <div id="summary-line" class="summary-line"></div>
+      <ul id="findings-list" class="findings-list"></ul>
+    </section>
+
+    <section class="log-panel">
+      <div class="log-header">ritual log</div>
+      <div id="log-output" class="log-output"></div>
+    </section>
+  </main>
+  <footer class="site-footer">Built with Kiro for Kiroween 2026</footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

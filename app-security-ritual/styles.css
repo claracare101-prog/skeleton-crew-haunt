@@ -1,0 +1,108 @@
+/* app-security-ritual/styles.css -- terminal style, extends tokens.css */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ok);
+  font-family: var(--mono-font);
+  font-size: 14px;
+  min-height: 100vh;
+  padding: 0 0 2rem;
+}
+
+.site-header {
+  border-bottom: 2px solid var(--muted);
+  padding: 1rem 2rem;
+  display: flex;
+  align-items: baseline;
+  gap: 1.2rem;
+}
+.site-header h1 {
+  margin: 0;
+  font-size: 1.25rem;
+  letter-spacing: 0.18em;
+  color: var(--accent);
+  font-family: var(--mono-font);
+  font-weight: bold;
+}
+.subtitle { margin: 0; color: var(--muted); font-size: 0.78rem; }
+.cursor-blink {
+  color: var(--ok);
+  animation: blink 1.1s step-end infinite;
+  font-size: 1.1rem;
+}
+
+main { max-width: 900px; margin: 0 auto; padding: 1.5rem 2rem; }
+
+.input-panel label {
+  display: block;
+  color: var(--muted);
+  margin-bottom: 0.5rem;
+  font-size: 0.82rem;
+}
+textarea {
+  width: 100%;
+  height: 160px;
+  background: var(--bg-raised);
+  color: var(--ok);
+  border: 1px solid var(--muted);
+  font-family: var(--mono-font);
+  font-size: 12px;
+  padding: 0.7rem;
+  resize: vertical;
+  outline: none;
+}
+textarea:focus { border-color: var(--accent); }
+
+button {
+  margin-top: 0.8rem;
+  background: none;
+  border: 2px solid var(--accent);
+  color: var(--accent);
+  font-family: var(--mono-font);
+  font-size: 0.85rem;
+  padding: 0.45rem 1.4rem;
+  cursor: pointer;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+button:hover { background: var(--accent); color: var(--bg); }
+
+.results-panel { margin-top: 1.5rem; }
+.summary-line { margin-bottom: 0.8rem; font-size: 0.88rem; color: var(--warn); border-left: 3px solid var(--warn); padding-left: 0.6rem; }
+.clean-state { color: var(--ok); font-size: 0.9rem; }
+.hidden { display: none; }
+.findings-list { list-style: none; margin: 0; padding: 0; }
+.finding { background: var(--bg-raised); border-left: 4px solid var(--muted); margin-bottom: 0.8rem; padding: 0.7rem 1rem; }
+.finding.High { border-color: var(--danger); }
+.finding.Medium { border-color: var(--warn); }
+.finding.Low { border-color: var(--ok); }
+.finding-header { display: flex; gap: 0.9rem; align-items: baseline; margin-bottom: 0.3rem; }
+.sev { font-weight: bold; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.sev.High { color: var(--danger); }
+.sev.Medium { color: var(--warn); }
+.sev.Low { color: var(--ok); }
+.finding-type { color: var(--ink); font-size: 0.82rem; }
+.evidence { color: var(--muted); font-size: 0.78rem; word-break: break-all; margin: 0.3rem 0; }
+.explanation { font-size: 0.8rem; color: var(--ink); margin: 0.3rem 0 0.2rem; }
+.fix { font-size: 0.8rem; color: var(--ok); }
+
+.log-panel { margin-top: 2rem; border: 1px solid var(--muted); padding: 0.6rem 1rem; }
+.log-header { color: var(--accent); letter-spacing: 0.1em; font-size: 0.75rem; margin-bottom: 0.4rem; text-transform: uppercase; }
+.log-output { color: var(--muted); font-size: 0.72rem; line-height: 1.6; max-height: 110px; overflow-y: auto; }
+.log-output .log-spirit { color: var(--accent); }
+.log-output .log-warn { color: var(--warn); }
+.log-output .log-info { color: var(--muted); }
+
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+.site-footer {
+  margin-top: 2rem;
+  padding: 1rem 2rem;
+  border-top: 2px solid var(--muted);
+  color: var(--muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-align: center;
+}

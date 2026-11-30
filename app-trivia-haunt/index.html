@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trivia Haunt -- Skeleton Crew</title>
+  <link rel="stylesheet" href="../skeleton-core/tokens.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <h1>Trivia Haunt</h1>
+    <div class="score-tracker">
+      <span id="score">Score: 0</span>
+      <span id="streak">Streak: 0</span>
+      <span id="best">Best: 0</span>
+    </div>
+  </header>
+  <main>
+    <div class="progress-container">
+      <div id="progress-bar" class="progress-bar"></div>
+    </div>
+    <section id="start-screen" class="card start-card">
+      <h2>Choose your fate</h2>
+      <p>The haunted house has two doors. Pick one.</p>
+      <button id="btn-trivia" class="btn-primary">Enter the Trivia Hall</button>
+      <button id="btn-hunt" class="btn-primary">Begin the Scavenger Hunt</button>
+    </section>
+    <section id="trivia-screen" class="card hidden">
+      <div id="question-num" class="question-num"></div>
+      <h2 id="question-text" class="question-text"></h2>
+      <div id="options-grid" class="options-grid"></div>
+      <div id="trivia-feedback" class="feedback hidden"></div>
+      <button id="next-btn" class="btn-secondary hidden">Next Question</button>
+    </section>
+    <section id="hunt-screen" class="card hidden">
+      <div id="clue-step" class="question-num"></div>
+      <h2 id="clue-text" class="question-text"></h2>
+      <input id="clue-input" type="text" autocomplete="off" placeholder="Type your answer..." />
+      <button id="clue-btn" class="btn-primary">Submit Answer</button>
+      <div id="hunt-feedback" class="feedback hidden"></div>
+    </section>
+    <section id="verdict-screen" class="card hidden">
+      <h2 id="verdict-title"></h2>
+      <p id="verdict-body"></p>
+      <button id="restart-btn" class="btn-primary">Haunt Again</button>
+    </section>
+    <section class="log-panel">
+      <div class="log-header">haunt log</div>
+      <div id="log-output" class="log-output"></div>
+    </section>
+  </main>
+  <footer class="site-footer">Built with Kiro for Kiroween 2026</footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
