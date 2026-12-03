@@ -1,0 +1,88 @@
+# security-ritual
+
+A zero-dependency pre-commit hook that blocks secrets before they reach
+git. One command installs it into the repo you are in:
+
+```
+npx security-ritual
+```
+
+From the Skeleton Crew Kiroween 2026 entry
+([skeleton-crew-haunt](https://github.com/claracare101-prog/skeleton-crew-haunt)):
+the scanner is the same 11-detector `spirit-scan` skill the web app uses —
+exposed API keys, hardcoded passwords, private key blocks, AWS-style keys,
+plain-HTTP / IP / shortener URLs, debug mode, wildcard CORS, default
+credentials, TLS verification off. Any **High** finding blocks the commit
+(exit 1); Medium/Low only warn (exit 0).
+
+## Install
+
+```sh
+npx security-ritual            # install into the current git repo
+npx security-ritual install    # same
+npx security-ritual scan [file ...]   # scan on demand (no args = staged files)
+npx security-ritual --help     # usage
+```
+
+What install does, in order:
+
+1. Finds your repo root (`git rev-parse --show-toplevel`). Outside a git
+   repo it stops with a clear error (exit 2).
+2. Resolves your hooks directory — `core.hooksPath` when set, otherwise
+   `.git/hooks`. (`SECURITY_RITUAL_HOOKS_DIR` overrides it, for CI /
+   sandboxed git.)
+3. Copies `pre-commit.mjs` + `skeleton-core/` there and `chmod +x` the hook.
+4. Dry-runs the installed hook against a file with a **fake** secret, and
+   only reports success if the hook blocks it (exit 1). Then it cleans the
+   dry-run file up, leaving nothing staged behind.
+
+No dependencies, no build step, Node >= 18.
+
+## From GitHub (no npm publish needed)
+
+```
+npx github:claracare101-prog/skeleton-crew-haunt#road-to-10
+```
+
+> **Status, honest:** this route is untested until the `road-to-10` branch
+> is pushed to GitHub — `npx github:...` can only fetch a branch that
+> exists on the remote. The mechanics were verified locally with
+> `npm pack` + a tarball install instead (see below).
+
+## Manual install (always works)
+
+```sh
+cp app-security-ritual/pre-commit.mjs .git/hooks/pre-commit
+cp -r skeleton-core .git/hooks/skeleton-core
+chmod +x .git/hooks/pre-commit
+```
+
+## Verified locally (no publish, 3 Dec 2026)
+
+- `npm pack` in `security-ritual/` produces `security-ritual-1.0.0.tgz`
+  (files: `bin/`, `app-security-ritual/`, `skeleton-core/` only).
+- Installing that tarball in a throwaway repo and running
+  `npx --package=./security-ritual-1.0.0.tgz security-ritual` installs the
+  hook, dry-run passes, a commit with a fake secret is **blocked (exit 1,
+  no commit created)** and a clean commit **passes (exit 0)** — full
+  terminal log in the repo's progress log.
+- Test suite: `node --test tests/*.test.mjs` — 7 tests, including a real
+  `git commit` trigger in both directions.
+
+## Publishing status (not yet published)
+
+`security-ritual` is **available** on npm (registry returned 404 for the
+name on 3 Dec 2026). Publishing needs, per npm's docs:
+
+1. An npm account (free, no card) at npmjs.com/signup — username, email,
+   password.
+2. **Verified email** — npm blocks publishing until the verification link
+   in the email is clicked.
+3. **Two-factor authentication** (authenticator app or security key) —
+   all packages now require 2FA or a granular access token with 2FA bypass
+   to publish. `npm login` sessions last ~2 hours.
+
+No account has been created. Creating one needs a human step (signup +
+email verification + 2FA setup on Japrax's phone/authenticator), so
+publishing is a parent step, not something this repo can do alone.
+Until then, the GitHub route above is the recommended install path.

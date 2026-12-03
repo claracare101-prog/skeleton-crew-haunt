@@ -169,3 +169,30 @@ warnings only, 1 blocked, 2 hook failed.
 Note: the build VM's `git` wrapper quarantines `.git/hooks` in test repos, so a
 live `git commit` demo cannot run there — the hook itself is verified by direct
 invocation in both layouts (19/19 tests, including the installed layout).
+
+## Install in one command
+
+No copy-paste — one command installs the hook into the repo you are in:
+
+```
+npx security-ritual
+```
+
+It finds your repo root, copies the hook + `skeleton-core` into your hooks
+directory, makes it executable, and dry-runs it against a fake secret to
+prove it blocks (exit 1) before reporting success. No arguments = install.
+`npx security-ritual scan [file ...]` scans on demand; `--help` shows usage.
+Zero dependencies, Node >= 18. Full docs: `security-ritual/README.md`.
+
+Other ways in:
+
+- **From GitHub, no npm account needed:** `npx github:claracare101-prog/skeleton-crew-haunt#road-to-10`
+- **Manual copy:** see "Use App 1 for real: pre-commit hook" above.
+
+Status, honest: `npx security-ritual` from the published npm package is NOT
+live yet — the package is not published (name `security-ritual` is available;
+publishing needs an npm account + verified email + 2FA, a human step — see
+`security-ritual/README.md`). The tarball install was tested locally with
+`npm pack` (hook installs, fake-secret commit blocked exit 1, clean commit
+passes exit 0). `npx github:...` is untested until the `road-to-10` branch is
+pushed to GitHub.
