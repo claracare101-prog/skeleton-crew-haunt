@@ -80,10 +80,13 @@ cp ../app-security-ritual/pre-commit.mjs app-security-ritual/pre-commit.mjs
 rm -rf skeleton-core && cp -r ../skeleton-core skeleton-core
 ```
 
-(One known stale point: a sibling `--fix` auto-remediation change to the
-hook landed in the working tree after this package was cut — the copy here
-is the pre-`--fix` hook. Re-sync with the two commands above once that
-change is committed, then re-run `npm pack` + the tarball test.)
+(Sync status, 3 Dec 2026: the copy here is in sync with the `--fix` hook
+— verified with `diff` against `app-security-ritual/pre-commit.mjs`,
+`npm test` 34/34, and a tarball install + real `git commit` E2E (fake
+secret blocked, clean commit passes, `--fix` quarantines the original to a
+0600 vault and commits the placeholder). Re-sync with the two commands
+above whenever the repo's hook or skill changes, then re-run `npm pack` +
+the tarball test.)
 
 ## Publishing status (not yet published)
 
