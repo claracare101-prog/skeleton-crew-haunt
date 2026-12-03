@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Security Ritual -- Skeleton Crew</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
   <link rel="stylesheet" href="../skeleton-core/tokens.css" />
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -16,8 +17,9 @@
   <main>
     <section class="input-panel">
       <label for="scan-input">Paste file contents, URL, or config snippet:</label>
-      <textarea id="scan-input" spellcheck="false" placeholder="Paste text to scan..."></textarea>
-      <button id="scan-btn">Summon the Scan</button>
+      <textarea id="scan-input" spellcheck="false" placeholder="Paste text to scan..." aria-label="Paste file contents, URL, or config snippet to scan"></textarea>
+      <button id="scan-btn" aria-label="Summon the scan on the pasted text">Summon the Scan</button>
+      <button id="sample-btn" aria-label="Load a haunted sample config with planted secrets">Load a haunted sample</button>
     </section>
     <section id="results-panel" class="results-panel hidden">
       <div id="summary-line" class="summary-line"></div>

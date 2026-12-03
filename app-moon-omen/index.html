@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Moon Omen -- Skeleton Crew</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <link rel="stylesheet" href="../skeleton-core/tokens.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <h1>MOON OMEN</h1>
+    <p class="subtitle">One skeleton, third face -- the night sky reads your fortune</p>
+  </header>
+
+  <main>
+    <section class="omen-panel">
+      <div class="moon-wrap">
+        <div id="moon-disc" class="moon-disc" role="img" aria-label="Moon phase: loading">
+          <span id="moon-shadow" class="moon-shadow"></span>
+        </div>
+      </div>
+      <div id="phase-name" class="phase-name">Reading the sky...</div>
+      <div id="omen-date-line" class="omen-date-line"></div>
+      <p id="omen-text" class="omen-text" role="status">Tonight's omen is being read.</p>
+    </section>
+
+    <section class="date-panel">
+      <label for="omen-date">Read the omen for another night:</label>
+      <input id="omen-date" type="date" aria-label="Choose a date to read its moon omen" />
+      <button id="omen-btn" aria-label="Reveal the moon omen for the chosen date">Reveal the Omen</button>
+    </section>
+
+    <section class="strip-panel">
+      <div class="strip-header">the eight phases</div>
+      <div id="phase-strip" class="phase-strip"></div>
+    </section>
+
+    <section class="log-panel">
+      <div class="log-header">omen log</div>
+      <div id="log-output" class="log-output"></div>
+    </section>
+  </main>
+  <footer class="site-footer">Built with Kiro for Kiroween 2026</footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

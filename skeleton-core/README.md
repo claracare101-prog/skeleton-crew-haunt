@@ -1,6 +1,6 @@
 # skeleton-core
 
-The shared engine. One skeleton, two faces. Import; never copy.
+The shared engine. One skeleton, three faces. Import; never copy.
 
 ## Files
 
@@ -12,7 +12,7 @@ The shared engine. One skeleton, two faces. Import; never copy.
 | `errors.js` | `HauntError` class + `captureError()` |
 | `skills.js` | Skill contract docs + built-in `greeting` skill |
 | `tokens.css` | Dark Halloween theme tokens shared by all apps |
-| `skills/moon-omen.js` | Stub third-party skill: computes moon phase and returns a one-line omen — shows how any external skill plugs into `registerSkill()` without touching core code |
+| `skills/moon-omen.js` | Moon phase omen skill: computes the moon phase for a date and returns a one-line omen — App 3's skill, and the example of how any external skill plugs into `registerSkill()` without touching core code |
 
 ## How it works
 

@@ -15,3 +15,7 @@
 - [ ] 13. Root `README.md` — diagram, run steps, true comparison table.
 - [ ] 14. Root `BUILD-LOG.md` — build journal (written alongside, finalized now).
 - [ ] 15. Verification: `node --check` on every JS file; serve root with `python3 -m http.server`; curl all pages and JS files for HTTP 200; fix build-breaking errors only.
+- [ ] 16. `app-moon-omen/` — index.html, styles.css, app.js (moon-omen skill, nightly auto-reading via timer:nightly, date picker, 8-phase strip, log panel).
+- [ ] 17. `.kiro/hooks/js-syntax-check.json` — v1 schema, PostFileSave + PostFileCreate, node --check on every JS file the agent saves or creates.
+- [ ] 18. Polish: favicon.svg + link in all three apps; one-click haunted sample in App 1; aria-labels on buttons and inputs.
+- [ ] 19. Verification round 2: `node --check` on every JS file (incl. App 3); JSON-validate the hook file; serve root; curl all pages/assets for HTTP 200; headless-browser exercise of all three apps; fix build-breaking errors only.

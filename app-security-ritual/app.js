@@ -140,6 +140,7 @@ agent.registerSkill('spirit-scan', spiritScanSkill);
 
 const inputEl = document.getElementById('scan-input');
 const btnEl = document.getElementById('scan-btn');
+const sampleBtnEl = document.getElementById('sample-btn');
 const resultsPanel = document.getElementById('results-panel');
 const summaryLine = document.getElementById('summary-line');
 const findingsList = document.getElementById('findings-list');
@@ -197,6 +198,25 @@ btnEl.addEventListener('click', async () => {
   renderLogs();
   btnEl.disabled = false;
   btnEl.textContent = 'Summon the Scan';
+});
+
+// One-click haunted sample: a deploy config with 5 planted issues
+// (exposed API key, hardcoded password, debug on, IP-address webhook,
+// wildcard CORS) so a first-time visitor sees the value in one click.
+// Each line trips exactly one detector: 5 findings, 3 High / 2 Medium.
+const HAUNTED_SAMPLE = [
+  '# deploy.conf -- production deploy',
+  'api_key = "sk_live_9f8e7d6c5b4a39281706"',
+  'password = "hunter2"',
+  'debug = true',
+  'webhook = https://192.168.0.14/hooks/deploy',
+  'Access-Control-Allow-Origin: *',
+].join('\n');
+
+sampleBtnEl.addEventListener('click', () => {
+  inputEl.value = HAUNTED_SAMPLE;
+  logger.info('haunted sample loaded into the scan box');
+  renderLogs();
 });
 
 // Initial log render

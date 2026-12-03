@@ -119,3 +119,61 @@ Wrote the steering file to match the design-system rule that was already enforce
 Added a "Built with Kiro for Kiroween 2026" footer to both app pages (index.html in app-security-ritual and app-trivia-haunt). Each footer is styled with tokens only — border-top from --muted or --accent-2, text in --muted — so it is visible but does not compete with the app content. Added a matching statement to the root README.
 
 Ran node --check on every JS file. All passed. Served the repo root with python3 -m http.server and curled both index pages and all app.js files to confirm HTTP 200. No build-breaking errors were found.
+
+---
+
+## Step 15 - Jury-driven revision (3 Dec 2026, after submission)
+
+A judge simulation (skill juri-penilai, rubric Kiroween resmi 5x20%) scored the
+submitted entry 4.0/10 and failed it: Presentation 4, Innovation 3, Tech 4.
+Three fixes were applied, all inside the same skeleton, no core logic copied:
+
+**App 3 — Moon Omen.** The moon-omen skill (previously a stub showing the plugin
+API) became a third full app in `app-moon-omen/`: index.html, styles.css, app.js.
+It imports the same five core modules as the other two apps, registers greeting +
+moon-omen, and dispatches through `haunt('command:omen')` and `haunt('timer:nightly')`.
+On load it auto-reads tonight's omen via the nightly trigger; a date picker reads
+any other night; an 8-phase strip lets the visitor explore all phases. Moon disc
+rendering is pure CSS (lit fraction from the phase index, waxing lit from the
+right, waning from the left). This answers the 2025 winner pattern (Impulse Kit
+won Best Skeleton Crew with three apps): the entry now shows three faces, not the
+two-app minimum.
+
+**Agent hooks (real, v1 schema).** `.kiro/hooks/js-syntax-check.json` follows the
+official Kiro hooks schema (kiro.dev/docs/hooks/, Nov 2026): `version: "v1"`,
+two hooks — PostFileSave and PostFileCreate, matcher `\.js$`, action
+`command: node --check {{filePath}}`. Honest semantics per the docs: file triggers
+fire only on changes made by the agent, not on manual editor saves; command
+actions cost no credits. The command itself was verified by running `node --check`
+on every JS file in the repo (9/9 pass). The hook file was JSON-validated and its
+required fields asserted in code.
+
+**Polish.** `favicon.svg` (crescent moon, token colors) linked from all three apps
+— this also removes the only console error anywhere (favicon.ico 404). App 1 got a
+one-click "Load a haunted sample" button: a deploy config with 5 planted issues,
+each tripping exactly one detector (5 findings: 3 High / 2 Medium), so a first-time
+visitor sees the value in seconds. ARIA labels added to buttons and inputs in all
+three apps.
+
+**Verification round 2 (all local, 3 Dec ~19:10 WIB).** `node --check` 9/9 JS files
+pass. Hook JSON parses and carries the required v1 fields. Local serve + curl: all
+19 URLs HTTP 200 (3 app pages, favicon, all core modules, both stylesheets, bonus
+blog). Headless Chromium (Playwright, cached chromium-1255) exercised all three
+apps end to end, 12/12 checks pass: App 1 sample fills the box and scans to
+"Spirits found: 5 (High: 3 / Medium: 2 / Low: 0)", empty input returns the safe
+SCAN_EMPTY message; App 2 trivia Q1 correct scores 10 with the Stingy Jack fact,
+hunt clue 1 "bat" solves; App 3 auto-reads tonight's omen on load, 2000-01-06
+reads New Moon, phase-strip chip selects Full Moon. Zero console errors in all
+three apps. README comparison table re-verified by grep against the real imports
+before committing (App 3 rows true). Video: frames of the submitted 118 s demo
+were read directly from the local file — App 1 live scan (8 spirits), App 2 trivia
+correct + hunt "bat" correct, close with both URLs. No re-cut needed; the video
+predates App 3 and the new Devpost description says so honestly and points judges
+to the App 3 live link.
+
+Docs updated in the same commit: root README (tree, run steps, comparison table
+now has the App 3 column), skeleton-core README (moon-omen is App 3's skill now),
+spec tasks 16-19, this log. Devpost description was rewritten as a draft only
+(`~/workspace/bounties-other/kiroween/devpost-description-draft.md`) — the parent
+pastes it; the old approved "how Kiro was used" draft (1 Dec) is now outdated
+because it says hooks were NOT used, and the new draft supersedes it.
