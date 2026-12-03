@@ -175,18 +175,18 @@ invocation in both layouts (19/19 tests, including the installed layout).
 No copy-paste — one command installs the hook into the repo you are in:
 
 ```
-npx security-ritual
+npx github:claracare101-prog/skeleton-crew-haunt#main
 ```
 
 It finds your repo root, copies the hook + `skeleton-core` into your hooks
 directory, makes it executable, and dry-runs it against a fake secret to
 prove it blocks (exit 1) before reporting success. No arguments = install.
-`npx security-ritual scan [file ...]` scans on demand; `--help` shows usage.
+`security-ritual scan [file ...]` scans on demand; `--help` shows usage. (After npm publish, `npx security-ritual` works directly.)
 Zero dependencies, Node >= 18. Full docs: `security-ritual/README.md`.
 
 Other ways in:
 
-- **From GitHub, no npm account needed:** `npx github:claracare101-prog/skeleton-crew-haunt#road-to-10`
+- **From GitHub, no npm account needed:** `npx github:claracare101-prog/skeleton-crew-haunt#main`
 - **Manual copy:** see "Use App 1 for real: pre-commit hook" above.
 
 Status, honest: `npx security-ritual` from the published npm package is NOT

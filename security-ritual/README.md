@@ -1,10 +1,10 @@
 # security-ritual
 
 A zero-dependency pre-commit hook that blocks secrets before they reach
-git. One command installs it into the repo you are in:
+git. One command installs it into the repo you are in (from GitHub until the package is published to npm):
 
 ```
-npx security-ritual
+npx github:claracare101-prog/skeleton-crew-haunt#main
 ```
 
 From the Skeleton Crew Kiroween 2026 entry
@@ -18,11 +18,13 @@ credentials, TLS verification off. Any **High** finding blocks the commit
 ## Install
 
 ```sh
-npx security-ritual            # install into the current git repo
-npx security-ritual install    # same
-npx security-ritual scan [file ...]   # scan on demand (no args = staged files)
-npx security-ritual --help     # usage
+npx github:claracare101-prog/skeleton-crew-haunt#main   # install into the current git repo
+security-ritual install    # same (once installed)
+security-ritual scan [file ...]   # scan on demand (no args = staged files)
+security-ritual --help     # usage
 ```
+
+After npm publish, `npx security-ritual` works directly.
 
 What install does, in order:
 
@@ -41,13 +43,12 @@ No dependencies, no build step, Node >= 18.
 ## From GitHub (no npm publish needed)
 
 ```
-npx github:claracare101-prog/skeleton-crew-haunt#road-to-10
+npx github:claracare101-prog/skeleton-crew-haunt#main
 ```
 
-> **Status, honest:** this route is untested until the `road-to-10` branch
-> is pushed to GitHub — `npx github:...` can only fetch a branch that
-> exists on the remote. The mechanics were verified locally with
-> `npm pack` + a tarball install instead (see below).
+> **Status:** this route works from `main`. The mechanics were verified
+> locally with `npm pack` + a tarball install (see below) and with real
+> `git commit` triggers.
 
 ## Manual install (always works)
 
