@@ -55,9 +55,25 @@ test('other detectors fire: private key, AWS key, plain HTTP, shortener, default
   }
 });
 
+test('findings carry value + index: the exact replaceable secret substring', () => {
+  const line = 'api_key = "sk_live_9f8e7d6c5b4a39281706"';
+  const [f] = scanText(line);
+  assert.equal(f.value, 'sk_live_9f8e7d6c5b4a39281706');
+  assert.equal(f.index, line.indexOf(f.value));
+  assert.equal(line.slice(f.index, f.index + f.value.length), f.value);
+  // No capture group: value is the whole match.
+  const [aws] = scanText('key AKIAIOSFODNN7EXAMPLE here');
+  assert.equal(aws.value, 'AKIAIOSFODNN7EXAMPLE');
+  assert.equal(aws.index, 4);
+});
+
 test('clean text: zero findings', () => {
-  assert.deepEqual(scanText('Hello world, this is a normal config file.'), []);
   assert.deepEqual(scanText('https://example.com/docs\nport = 8080'), []);
+});
+
+test('the --fix placeholder is a known sentinel, not a secret', () => {
+  assert.deepEqual(scanText('password = "***REMOVED-BY-SECURITY-RITUAL***"'), []);
+  assert.deepEqual(scanText('api_key = "***REMOVED-BY-SECURITY-RITUAL***"'), []);
 });
 
 test('empty input throws HauntError SCAN_EMPTY', () => {

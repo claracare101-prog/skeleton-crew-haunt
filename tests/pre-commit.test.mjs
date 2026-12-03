@@ -101,3 +101,111 @@ test('installed layout (.git/hooks + skeleton-core next to it) works', t => {
   assert.equal(r.status, 1);
   assert.match(r.stdout, /Exposed API key/);
 });
+
+// --- --fix: auto-remediation -------------------------------------------
+
+const PLACEHOLDER = '***REMOVED-BY-SECURITY-RITUAL***';
+const VAULT = dir => path.join(dir, '.git', 'security-ritual-vault.json');
+
+function readVault(dir) {
+  return JSON.parse(fs.readFileSync(VAULT(dir), 'utf8'));
+}
+
+function commit(dir, msg = 'cleaned') {
+  execFileSync('git', ['-C', dir, 'commit', '-q', '-m', msg]);
+}
+
+test('--fix cleans a staged API key: exit 0, placeholder committed, vault holds the original', t => {
+  const dir = makeRepo();
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const secret = 'sk_live_9f8e7d6c5b4a39281706';
+  stage(dir, 'deploy.conf', `api_key = "${secret}"\n`);
+  const r = runHook(dir, ['--fix']);
+  assert.equal(r.status, 0);
+  assert.match(r.stdout, /AUTO-REMEDIATED/);
+  assert.match(r.stdout, /Exposed API key/);
+  assert.doesNotMatch(r.stdout, new RegExp(secret)); // the original is never printed
+  commit(dir);
+  const committed = execFileSync('git', ['-C', dir, 'show', 'HEAD:deploy.conf'], { encoding: 'utf8' });
+  assert.match(committed, new RegExp(PLACEHOLDER.replace(/\*/g, '\\*')));
+  assert.doesNotMatch(committed, new RegExp(secret));
+  const vault = readVault(dir);
+  assert.equal(vault.length, 1);
+  assert.equal(vault[0].value, secret);
+  assert.equal(vault[0].type, 'Exposed API key');
+  assert.equal(vault[0].file, 'deploy.conf');
+  assert.equal(vault[0].line, 1);
+  assert.equal(vault[0].replacement, PLACEHOLDER);
+  assert.ok(vault[0].time);
+  assert.equal(fs.statSync(VAULT(dir)).mode & 0o777, 0o600);
+  // The vault lives inside .git: nothing extra shows up in the working tree.
+  assert.equal(execFileSync('git', ['-C', dir, 'status', '--porcelain'], { encoding: 'utf8' }), '');
+});
+
+test('--fix cleans a password too: the placeholder itself must not re-trip the detector', t => {
+  const dir = makeRepo();
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const secret = 'sk_live_9f8e7d6c5b4a39281706';
+  stage(dir, 'deploy.conf', `api_key = "${secret}"\npassword = "hunter2"\n`);
+  const r = runHook(dir, ['--fix']);
+  assert.equal(r.status, 0);
+  assert.match(r.stdout, /AUTO-REMEDIATED/);
+  const cleaned = fs.readFileSync(path.join(dir, 'deploy.conf'), 'utf8');
+  assert.equal(cleaned, `api_key = "${PLACEHOLDER}"\npassword = "${PLACEHOLDER}"\n`);
+  assert.equal(readVault(dir).length, 2);
+  // A later scan of the cleaned file must stay clean: the placeholder is
+  // the ritual's own sentinel, not a live secret.
+  const r2 = runHook(dir);
+  assert.equal(r2.status, 0);
+  assert.match(r2.stdout, /Clean/);
+});
+
+test('--fix refuses a private key: exit 1, file and index untouched, no vault', t => {
+  const dir = makeRepo();
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const content = '-----BEGIN RSA PRIVATE KEY-----\nMIIEFAKEFAKEFAKEFAKEFAKE\n-----END RSA PRIVATE KEY-----\n';
+  stage(dir, 'key.pem', content);
+  const r = runHook(dir, ['--fix']);
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /BLOCKED/);
+  assert.match(r.stdout, /Private key block/);
+  assert.equal(fs.readFileSync(path.join(dir, 'key.pem'), 'utf8'), content);
+  assert.equal(execFileSync('git', ['-C', dir, 'show', ':key.pem'], { encoding: 'utf8' }), content);
+  assert.equal(fs.existsSync(VAULT(dir)), false);
+});
+
+test('--fix refuses a mixed file (remediable + private key): exit 1, nothing changed', t => {
+  const dir = makeRepo();
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const content = 'api_key = "sk_live_9f8e7d6c5b4a39281706"\n-----BEGIN RSA PRIVATE KEY-----\nMIIEFAKEFAKEFAKEFAKEFAKE\n-----END RSA PRIVATE KEY-----\n';
+  stage(dir, 'mixed.conf', content);
+  const r = runHook(dir, ['--fix']);
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /BLOCKED/);
+  // Even the remediable secret in the same file must NOT be cleaned.
+  assert.equal(fs.readFileSync(path.join(dir, 'mixed.conf'), 'utf8'), content);
+  assert.doesNotMatch(fs.readFileSync(path.join(dir, 'mixed.conf'), 'utf8'), new RegExp(PLACEHOLDER.replace(/\*/g, '\\*')));
+  assert.equal(fs.existsSync(VAULT(dir)), false);
+});
+
+test('without --fix the old behaviour stays: exit 1, file and vault untouched', t => {
+  const dir = makeRepo();
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const content = 'api_key = "sk_live_9f8e7d6c5b4a39281706"\n';
+  stage(dir, 'deploy.conf', content);
+  const r = runHook(dir);
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /BLOCKED/);
+  assert.equal(fs.readFileSync(path.join(dir, 'deploy.conf'), 'utf8'), content);
+  assert.equal(fs.existsSync(VAULT(dir)), false);
+});
+
+test('clean file with --fix passes (exit 0) and creates no vault', t => {
+  const dir = makeRepo();
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  stage(dir, 'app.js', 'console.log("hello");\n');
+  const r = runHook(dir, ['--fix']);
+  assert.equal(r.status, 0);
+  assert.match(r.stdout, /Clean/);
+  assert.equal(fs.existsSync(VAULT(dir)), false);
+});

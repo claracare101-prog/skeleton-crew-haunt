@@ -27,7 +27,7 @@ export const DETECTORS = [
   {
     type: 'Private key block',
     severity: 'High',
-    pattern: /-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----/gi,
+    pattern: /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/gi,
     explain: 'A private key PEM block was found in the text.',
     fix: 'Remove the key immediately, rotate it, and store it only in a secrets vault.',
   },
@@ -110,6 +110,13 @@ export const HAUNTED_SAMPLE = [
   'Access-Control-Allow-Origin: *',
 ].join('\n');
 
+// The placeholder --fix writes in place of a quarantined secret. The
+// detector battery knows its own sentinel: a match containing it is a
+// file that was already cleaned, not a live secret -- otherwise a cleaned
+// `password = "***REMOVED-BY-SECURITY-RITUAL***"` would re-trip the
+// Hardcoded password detector on every later scan and block forever.
+export const REMEDIATION_PLACEHOLDER = '***REMOVED-BY-SECURITY-RITUAL***';
+
 // scanText: run every detector over the text, return the findings list.
 // Throws HauntError SCAN_EMPTY for empty input.
 export function scanText(text) {
@@ -121,13 +128,24 @@ export function scanText(text) {
     const rx = new RegExp(det.pattern.source, det.pattern.flags);
     let m;
     while ((m = rx.exec(text)) !== null) {
+      // Already cleaned by --fix: the ritual's own placeholder is not a secret.
+      if (m[0].includes(REMEDIATION_PLACEHOLDER)) continue;
       const evidence = m[0].length > 80 ? m[0].slice(0, 77) + '...' : m[0];
+      // value: the exact secret substring -- capture group 1 when the
+      // pattern has one (API key, password), else the whole match.
+      // index: where VALUE starts in the text (not where the whole match
+      // starts -- for group-1 patterns the two differ), so --fix can
+      // replace exactly the secret and nothing around it.
+      const value = m[1] !== undefined ? m[1] : m[0];
+      const index = m.index + (m[1] !== undefined ? m[0].indexOf(value) : 0);
       findings.push({
         type: det.type,
         severity: det.severity,
         evidence,
         explain: det.explain,
         fix: det.fix,
+        value,
+        index,
       });
       if (!det.pattern.global) break;
     }

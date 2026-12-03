@@ -41,6 +41,11 @@ chmod +x .git/hooks/pre-commit</pre>
       <p>Every <code>git commit</code> scans staged files with the same 11 detectors.
       Any High finding blocks the commit; Medium/Low only warn.
       <code>node pre-commit.mjs [file ...]</code> scans on demand.</p>
+      <p>Don't want to clean it by hand? The hook can clean the secret for you —
+      <code>node pre-commit.mjs --fix</code> quarantines the original locally
+      (<code>.git/security-ritual-vault.json</code>, never committed) and commits
+      the cleaned file with a placeholder instead. Private keys are never
+      auto-cleaned; those still block.</p>
     </section>
   </main>
   <footer class="site-footer">Built with Kiro for Kiroween 2026</footer>
