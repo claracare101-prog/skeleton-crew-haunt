@@ -194,5 +194,4 @@ live yet — the package is not published (name `security-ritual` is available;
 publishing needs an npm account + verified email + 2FA, a human step — see
 `security-ritual/README.md`). The tarball install was tested locally with
 `npm pack` (hook installs, fake-secret commit blocked exit 1, clean commit
-passes exit 0). `npx github:...` is untested until the `road-to-10` branch is
-pushed to GitHub.
+passes exit 0). `npx github:claracare101-prog/skeleton-crew-haunt#main` works from `main` (branch merged 3 Dec 2026; `--help` verified exit 0 from the remote).
