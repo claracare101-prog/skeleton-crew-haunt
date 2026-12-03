@@ -1,0 +1,78 @@
+# hook-proof.yml -- CI proof that the REAL `git commit` trigger blocks secrets.
+# Proves the pre-commit hook end-to-end in two layouts:
+#   (a) custom hooks dir enabled via `-c core.hooksPath` (the same flag that
+#       beats the sandbox git wrapper's hooksPath=/dev/null), and
+#   (b) the documented standard install (.git/hooks/pre-commit).
+# A secret commit must FAIL with exit 1 and create NO commit; a clean commit
+# must succeed. Fake secret below is the app's own HAUNTED_SAMPLE (fake by design).
+# No dependencies are installed: the hook uses only node built-ins.
+name: hook-proof
+
+on:
+  push:
+    paths:
+      - 'app-security-ritual/pre-commit.mjs'
+      - 'skeleton-core/**'
+      - '.github/workflows/hook-proof.yml'
+  pull_request:
+    paths:
+      - 'app-security-ritual/pre-commit.mjs'
+      - 'skeleton-core/**'
+      - '.github/workflows/hook-proof.yml'
+  workflow_dispatch:
+
+jobs:
+  hook-proof:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Prove the real git commit trigger (custom hooks dir)
+        run: |
+          set -e
+          rm -rf /tmp/hookproof && mkdir -p /tmp/hookproof/hooks /tmp/hookproof/repo
+          cp app-security-ritual/pre-commit.mjs /tmp/hookproof/hooks/pre-commit
+          cp -r skeleton-core /tmp/hookproof/hooks/skeleton-core
+          chmod +x /tmp/hookproof/hooks/pre-commit
+          cd /tmp/hookproof/repo
+          git init -q
+          git config user.name "Hook Proof"
+          git config user.email "hook-proof@example.invalid"
+          cat > deploy.conf <<'EOF'
+          # deploy.conf -- production deploy
+          api_key = "sk_live_9f8e7d6c5b4a39281706"
+          password = "hunter2"
+          debug = true
+          webhook = https://192.168.0.14/hooks/deploy
+          Access-Control-Allow-Origin: *
+          EOF
+          git add deploy.conf
+          if git -c core.hooksPath=/tmp/hookproof/hooks commit -m "secret must block"; then
+            echo "FAIL: secret commit was NOT blocked"; exit 1
+          fi
+          [ "$(git rev-list --count HEAD 2>/dev/null || echo 0)" = "0" ] || { echo "FAIL: blocked commit was created"; exit 1; }
+          echo "PASS: secret commit blocked (exit 1), no commit created"
+          printf '# deploy.conf -- clean\nregion = "ap-southeast-1"\nwebhook = https://hooks.example.com/deploy\n' > deploy.conf
+          git add deploy.conf
+          git -c core.hooksPath=/tmp/hookproof/hooks commit -m "clean commits fine"
+          echo "PASS: clean commit succeeded"
+      - name: Prove the documented standard install (.git/hooks)
+        run: |
+          set -e
+          rm -rf /tmp/hookstd && mkdir -p /tmp/hookstd/repo
+          cd /tmp/hookstd/repo
+          git init -q
+          git config user.name "Hook Proof"
+          git config user.email "hook-proof@example.invalid"
+          cp "$GITHUB_WORKSPACE/app-security-ritual/pre-commit.mjs" .git/hooks/pre-commit
+          cp -r "$GITHUB_WORKSPACE/skeleton-core" .git/hooks/skeleton-core
+          chmod +x .git/hooks/pre-commit
+          printf 'api_key = "sk_live_9f8e7d6c5b4a39281706"\n' > config.txt
+          git add config.txt
+          if git commit -m "secret must block via standard install"; then
+            echo "FAIL: secret commit was NOT blocked by standard install"; exit 1
+          fi
+          [ "$(git rev-list --count HEAD 2>/dev/null || echo 0)" = "0" ] || { echo "FAIL: blocked commit was created"; exit 1; }
+          echo "PASS: standard install blocks the secret commit too"
