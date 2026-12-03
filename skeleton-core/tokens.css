@@ -1,21 +1,63 @@
 /* skeleton-core/tokens.css — shared Halloween theme tokens.
-   One skeleton, two faces: both apps import this file. */
+   One skeleton, three faces: all three apps import this file.
+   Every colour, radius, shadow and type size below is the single
+   source of truth — app stylesheets must use these tokens, never
+   literal hex / px values for the same role. */
 
 :root {
+  /* --- palette --- */
   --bg: #120b1a;        /* dark violet-black background */
   --bg-raised: #1c1226; /* card / panel surface */
   --ink: #e8e2f0;       /* bone-white text */
   --accent: #ff7a1a;    /* Halloween orange */
-  --accent-2: #7a3cff;  /* deep purple (playful UI) */
+  --accent-2: #7a3cff;  /* deep purple (fills, borders, gradients) */
+  --accent-2-bright: #b39dff; /* light purple — text / hover fills on dark */
   --muted: #8a7f9e;     /* dim text / borders */
   --danger: #ff3355;    /* high severity / errors */
   --warn: #ffb347;      /* amber / medium severity */
   --ok: #3ddc84;        /* success / terminal green */
 
+  /* --- soft fills (same hues as --ok / --danger, translucent) --- */
+  --ok-soft: rgba(61, 220, 132, 0.12);
+  --danger-soft: rgba(255, 51, 85, 0.12);
+
+  /* --- shadows --- */
+  --shadow-purple: 0 4px 18px rgba(122, 60, 255, 0.25);
+  --shadow-orange: 0 4px 18px rgba(255, 122, 26, 0.2);
+  --shadow-moon: 0 0 40px rgba(232, 226, 240, 0.35); /* --ink glow */
+
+  /* --- type scale (one scale for all three apps) --- */
+  --text-xs: 0.72rem;
+  --text-sm: 0.8rem;
+  --text-md: 0.9rem;
+  --text-base: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.6rem;
+
   --display-font: "Copperplate", "Palatino Linotype", "Georgia", serif;
   --mono-font: "IBM Plex Mono", "Courier New", monospace;
 
+  /* --- radius scale --- */
   --radius-sharp: 0;     /* terminal UI */
+  --radius-sm: 10px;     /* small chips / feedback */
+  --radius-md: 12px;     /* inputs / buttons / small panels */
   --radius-soft: 20px;   /* playful UI */
   --speed: 0.25s;
+}
+
+/* Shared keyboard-focus state: every interactive element in all
+   three apps gets the same visible outline. Inputs that set
+   `outline: none` re-declare it in their own stylesheet. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Respect reduced-motion: no blinking cursor, no hover lifts. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
