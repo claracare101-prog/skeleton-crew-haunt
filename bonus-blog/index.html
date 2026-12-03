@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How I Built Two Haunted Apps From One Skeleton With Kiro CLI — Skeleton Crew</title>
+<meta name="description" content="How Skeleton Crew — one shared core, two haunted apps — was built with Kiro CLI on a free tier for Kiroween 2026.">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #14081a;
+    color: #f3e9d2;
+    font-family: Georgia, "Times New Roman", serif;
+    line-height: 1.7;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 20px 64px; }
+  a { color: #d9b45a; }
+  a:hover { color: #f2a0ae; }
+  h1 { font-size: 2rem; line-height: 1.25; margin: 0 0 8px; color: #f3e9d2; }
+  h2 { font-size: 1.35rem; margin: 2.2em 0 0.5em; color: #d9b45a; }
+  p, li { font-size: 1.05rem; }
+  .byline { color: #b9a98c; font-size: 0.95rem; margin-bottom: 2em; }
+  .byline a { color: #b9a98c; }
+  code {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.9em;
+    background: #241128;
+    padding: 0.15em 0.4em;
+    border-radius: 4px;
+    color: #f2a0ae;
+  }
+  ul { padding-left: 1.3em; }
+  li { margin-bottom: 0.4em; }
+  hr { border: 0; border-top: 1px solid #8a6420; margin: 2.5em 0; }
+  .try { background: #241128; border: 1px solid #8a6420; border-radius: 10px; padding: 18px 22px; }
+  .try h2 { margin-top: 0; }
+  .try ul { margin-bottom: 0; }
+  footer { color: #b9a98c; font-size: 0.95rem; margin-top: 2.5em; }
+  .back { display: inline-block; margin-bottom: 24px; font-family: system-ui, sans-serif; font-size: 0.95rem; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <a class="back" href="https://claracare101-prog.github.io/skeleton-crew-haunt/">&larr; Skeleton Crew</a>
+  <h1>How I Built Two Haunted Apps From One Skeleton With Kiro CLI</h1>
+  <p class="byline">Skeleton Crew &middot; Kiroween 2026 &middot; Built with Kiro CLI &middot;
+    <a href="https://devpost.com/software/skeleton-crew-rbyloa">Devpost submission</a></p>
+
+  <p>I entered Kiroween 2026 with a free Kiro tier — 50 credits a month — and no
+  budget for anything else. My entry, Skeleton Crew, is one shared core plus two
+  completely different apps built on top of it. Both are live, both were written
+  by Kiro CLI, and the whole thing nearly died five times before it worked.</p>
+
+  <h2>The idea: one skeleton, two faces</h2>
+  <p>The Skeleton Crew category asks for a lean template plus two distinct
+  applications built from it. My concept, in Indonesian, was &ldquo;satu skeleton, dua
+  wajah berbeda&rdquo; — one skeleton, two different faces.</p>
+  <p>The skeleton is <code>skeleton-core</code>: one config, a small plugin/skill system, and
+  shared logging and error handling. The two faces:</p>
+  <ul>
+    <li><strong>Security Ritual</strong> — a haunted security scanner. Run the ritual, and it
+      hunts for &ldquo;spirits&rdquo; in your setup.</li>
+    <li><strong>Trivia Haunt</strong> — a Halloween trivia game.</li>
+  </ul>
+  <p>Same core, no copy-pasted logic between the apps. A comparison table in the
+  repo README shows what they share and where they differ, and I verified every
+  claim in that table by actually running both apps — not by trusting the docs.</p>
+
+  <h2>Spec first, code second</h2>
+  <p>I did not start by asking Kiro to write code. I wrote the spec first, in
+  <code>.kiro/specs/skeleton-crew/</code> — requirements, design, tasks — defining the
+  contract the core had to satisfy before a single app existed. A steering
+  document (<code>.kiro/steering/design-system.md</code>) fixed the shared Halloween design
+  tokens so both apps look like they belong to the same haunted house while
+  their UIs stay different: one terminal-like, one playful.</p>
+  <p>That is spec-driven development, and it is the whole reason this worked on a
+  free tier. A tight spec means fewer sessions, fewer retries, fewer credits.
+  Kiro implemented the core and both apps from the spec. I reviewed, ran, and
+  verified everything. Every line of code was written by Kiro CLI.</p>
+
+  <h2>What actually went wrong</h2>
+  <p>The honest part: the build kept dying.</p>
+  <p>My first app for this hackathon, Graveyard Shift — a haunted Pomodoro timer —
+  took five Kiro sessions, and every one of them died on the same transient
+  error, <code>ServerConnectionResetError -32000</code>. Each time, Kiro resumed where it
+  left off. It also hit a 429 rate limit (<code>CREDIT_CONSUMPTION_RATE_EXCEEDED</code>)
+  mid-upgrade and backed off for five minutes on its own, then continued.</p>
+  <p>Skeleton Crew inherited all of that. The build needed resumes, and the
+  finishing pass — adding the &ldquo;Built with Kiro for Kiroween 2026&rdquo; footer to both
+  app pages, finishing the README statement, completing the build journal — ran
+  clean with no 429 at all. Kiro also kept a step-by-step build journal,
+  <code>BUILD-LOG.md</code>, so the process itself is part of the submission. The demo
+  video shows that process: the spec, the CLI sessions, the resumes — not just
+  the finished apps.</p>
+  <p>The lesson I took from it: if you are building on a free tier, the spec is
+  your budget. Every vague sentence in the spec becomes a wasted session later.</p>
+
+  <h2>What I verified before submitting</h2>
+  <p>I made a rule for myself before submitting anything: never submit raw. Both
+  apps were run for real — a scan exercised in App 1, buttons clicked in App 2
+  — and both live URLs return 200 with the footer visible. The only console
+  error anywhere was a missing favicon. The <code>.kiro</code> folder sits at the repo
+  root, unignored, so anyone can check the spec and the steering doc against
+  what was actually built.</p>
+
+  <div class="try">
+    <h2>Try them</h2>
+    <ul>
+      <li>Security Ritual: <a href="https://claracare101-prog.github.io/skeleton-crew-haunt/app-security-ritual/">claracare101-prog.github.io/skeleton-crew-haunt/app-security-ritual/</a></li>
+      <li>Trivia Haunt: <a href="https://claracare101-prog.github.io/skeleton-crew-haunt/app-trivia-haunt/">claracare101-prog.github.io/skeleton-crew-haunt/app-trivia-haunt/</a></li>
+      <li>Demo video (shows how Kiro worked, not just the result): <a href="https://youtu.be/XBDnO89V_pg">youtu.be/XBDnO89V_pg</a></li>
+      <li>Devpost submission: <a href="https://devpost.com/software/skeleton-crew-rbyloa">devpost.com/software/skeleton-crew-rbyloa</a></li>
+      <li>Repo (specs, steering, build log): <a href="https://github.com/claracare101-prog/skeleton-crew-haunt">github.com/claracare101-prog/skeleton-crew-haunt</a></li>
+    </ul>
+  </div>
+
+  <footer>
+    <p>Built with Kiro CLI for Kiroween 2026. One skeleton, two faces — and a
+    build log full of resurrections.</p>
+  </footer>
+</main>
+</body>
+</html>
