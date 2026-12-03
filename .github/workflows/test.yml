@@ -1,0 +1,23 @@
+# CI: syntax-check every JS file, then run the node:test suite.
+# No dependencies are installed: the suite uses only node built-ins.
+name: test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Syntax-check all JS
+        run: |
+          for f in $(find . -name '*.js' -not -path './node_modules/*'); do
+            node --check "$f" || exit 1
+          done
+      - name: Run tests
+        run: npm test
