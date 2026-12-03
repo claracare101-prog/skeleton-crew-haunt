@@ -2,8 +2,15 @@
 // app-security-ritual/pre-commit.mjs -- Security Ritual as a real git pre-commit hook.
 //
 // The scanner stops being a demo here: install this in any repo and every
-// `git commit` scans the staged files with the same 11-detector battery as
-// the web app. Any High finding BLOCKS the commit; Medium/Low only warn.
+// `git commit` scans the staged files with the same 13-detector battery as
+// the web app (11 regex detectors + 2 entropy detectors). Any High finding
+// BLOCKS the commit; Medium/Low only warn.
+//
+// A project can keep `.security-ritual-allowlist` at the repo root to
+// silence known-safe values: one rule per line, `#` comments ignored,
+// a bare line is an exact secret value to ignore, `file:<glob>` silences
+// every finding in matching files. An allowlist entry is a trust decision
+// -- review changes to the file like code.
 //
 // --fix (auto-remediation): instead of only blocking, the hook cleans the
 // secret for you. For every High finding whose value can be replaced with a
@@ -42,6 +49,7 @@ const CANDIDATES = [
   new URL('../skeleton-core/skills/spirit-scan.js', import.meta.url),
 ];
 let scanText = null;
+let parseAllowlist = null;
 // The placeholder, single-sourced from the skill: the scanner knows its
 // own sentinel, so a cleaned file never re-trips a detector.
 let PLACEHOLDER = '***REMOVED-BY-SECURITY-RITUAL***';
@@ -50,6 +58,7 @@ for (const u of CANDIDATES) {
   if (existsSync(fileURLToPath(u))) {
     const mod = await import(u.href);
     scanText = mod.scanText;
+    if (typeof mod.parseAllowlist === 'function') parseAllowlist = mod.parseAllowlist;
     if (typeof mod.REMEDIATION_PLACEHOLDER === 'string') PLACEHOLDER = mod.REMEDIATION_PLACEHOLDER;
     break;
   }
@@ -79,6 +88,7 @@ const REMEDIABLE_TYPES = new Set([
   'Default credentials',
   'TLS verification disabled',
   'Debug mode enabled',
+  'High-entropy secret',
 ]);
 
 function usage() {
@@ -89,7 +99,41 @@ function usage() {
   console.log('         original to .git/security-ritual-vault.json, replace it with');
   console.log('         a placeholder, re-stage). Non-remediable High findings');
   console.log('         (private keys, wildcard CORS) still block, untouched.');
+  console.log('  Allowlist: .security-ritual-allowlist at the repo root silences');
+  console.log('         known-safe values (one exact value per line) and whole');
+  console.log('         files (file:<glob> lines).');
   console.log('  Exit 1 when any High finding is found (commit blocked).');
+}
+
+// --- Allowlist ---------------------------------------------------------
+// Repo root (null outside a git repo) and the parsed allowlist, loaded
+// once per run. A missing or unreadable allowlist file means "no
+// allowlist", never a failure -- the hook must still scan.
+
+function repoRoot() {
+  try {
+    return execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim();
+  } catch {
+    return null;
+  }
+}
+
+function loadAllowlist(root) {
+  if (!root || typeof parseAllowlist !== 'function') return null;
+  const file = path.join(root, '.security-ritual-allowlist');
+  if (!existsSync(file)) return null;
+  try {
+    return parseAllowlist(readFileSync(file, 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+// Repo-relative path for allowlist file: rules (used for the `file:` rules).
+function relToRepo(root, file) {
+  if (!root) return file;
+  const rel = path.relative(root, path.resolve(file));
+  return rel.startsWith('..') ? file : rel;
 }
 
 function stagedFiles() {
@@ -107,7 +151,7 @@ function isBinary(buf) {
   return buf.includes(0);
 }
 
-function scanFile(file) {
+function scanFile(file, ctx) {
   let buf;
   try {
     buf = readFileSync(file);
@@ -120,7 +164,10 @@ function scanFile(file) {
   const text = buf.toString('utf8');
   let findings;
   try {
-    findings = scanText(text);
+    findings = scanText(text, {
+      allowlist: ctx.allowlist,
+      filePath: relToRepo(ctx.root, file),
+    });
   } catch (err) {
     if (err && err.code === 'SCAN_EMPTY') return { file, skipped: 'empty' };
     throw err;
@@ -188,7 +235,7 @@ function remediateContent(text, findings) {
 // disk is touched unless (a) every High finding is remediable, (b) the
 // cleaned content re-scans with zero High findings, and (c) the vault
 // write succeeded first. The original secret is never printed.
-function tryFix(results, stagedMode) {
+function tryFix(results, stagedMode, ctx) {
   const allHigh = results.flatMap(r => r.findings || []).filter(f => f.severity === 'High');
   const nonRemediable = allHigh.filter(f => !REMEDIABLE_TYPES.has(f.type));
   if (nonRemediable.length > 0) {
@@ -210,7 +257,10 @@ function tryFix(results, stagedMode) {
     const { content, report } = remediateContent(r.text, fixable);
     let reFindings = [];
     try {
-      reFindings = scanText(content);
+      reFindings = scanText(content, {
+        allowlist: ctx.allowlist,
+        filePath: relToRepo(ctx.root, r.file),
+      });
     } catch (err) {
       if (!err || err.code !== 'SCAN_EMPTY') throw err;
     }
@@ -286,11 +336,13 @@ function main() {
     console.log('security-ritual: nothing staged, nothing to scan.');
     return 0;
   }
+  const ctx = { root: repoRoot(), allowlist: null };
+  ctx.allowlist = loadAllowlist(ctx.root);
   let total = 0, high = 0, medium = 0, low = 0;
   let blocked = false;
   const results = [];
   for (const file of files) {
-    const r = scanFile(file);
+    const r = scanFile(file, ctx);
     results.push(r);
     if (r.skipped) {
       console.log(`- ${file} (${r.skipped})`);
@@ -307,7 +359,7 @@ function main() {
     }
   }
   console.log(`Spirits found: ${total} (High: ${high} / Medium: ${medium} / Low: ${low})`);
-  if (blocked && fix) return tryFix(results, stagedMode);
+  if (blocked && fix) return tryFix(results, stagedMode, ctx);
   if (blocked) {
     console.log('BLOCKED: High-severity secret found. Remove it (or move it to env vars) and stage again.');
     console.log('Tip: run with --fix to let the hook quarantine the secret and commit the cleaned file instead.');

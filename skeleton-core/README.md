@@ -13,7 +13,7 @@ The shared engine. One skeleton, three faces. Import; never copy.
 | `skills.js` | Skill contract docs + built-in `greeting` skill |
 | `tokens.css` | Dark Halloween theme tokens shared by all apps |
 | `skills/moon-omen.js` | Moon phase omen skill: computes the moon phase for a date and returns a one-line omen — App 3's skill, and the example of how any external skill plugs into `registerSkill()` without touching core code |
-| `skills/spirit-scan.js` | Detector battery skill: 11 detectors (secrets, URLs, config) as a pure `scanText()` function + the `spirit-scan` skill — App 1's skill, moved into core in round 2 so the test suite can import it directly. App 1's `app.js` shrank from 223 to 148 lines when it moved here. |
+| `skills/spirit-scan.js` | Detector battery skill: 13 detectors (secrets, URLs, config, entropy) as a pure `scanText()` function + the `spirit-scan` skill — App 1's skill, moved into core in round 2 so the test suite can import it directly. App 1's `app.js` shrank from 223 to 148 lines when it moved here. |
 
 ## How it works
 

@@ -3,7 +3,7 @@
 // pre-commit hook (Skeleton Crew, Kiroween 2026).
 //
 // Zero dependencies, plain Node (>= 18). The hook itself is
-// app-security-ritual/pre-commit.mjs + skeleton-core/ (the same 11-detector
+// app-security-ritual/pre-commit.mjs + skeleton-core/ (the same 13-detector
 // spirit-scan skill the web app uses); this CLI only installs it and can
 // run it on demand.
 //

@@ -152,7 +152,7 @@ plus `npm test` on every push (`.github/workflows/test.yml`).
 ## Use App 1 for real: pre-commit hook
 
 The scanner is not just a demo page. `app-security-ritual/pre-commit.mjs`
-runs the same 11-detector battery on every `git commit`:
+runs the same 13-detector battery on every `git commit`:
 
 ```
 cp skeleton-crew-haunt/app-security-ritual/pre-commit.mjs .git/hooks/pre-commit
@@ -161,10 +161,13 @@ chmod +x .git/hooks/pre-commit
 ```
 
 Any High finding (exposed API key, hardcoded password, private key, AWS key,
-wildcard CORS, default credentials, TLS off) blocks the commit with the file,
+wildcard CORS, default credentials, TLS off, high-entropy secret) blocks the commit with the file,
 finding, and evidence printed. Medium/Low only warn. `node pre-commit.mjs
 [file ...]` scans on demand (no args = staged files). Exit codes: 0 clean or
-warnings only, 1 blocked, 2 hook failed.
+warnings only, 1 blocked, 2 hook failed. A bare random token with no label
+is caught by the entropy detector, and `.security-ritual-allowlist` at the
+repo root silences known-safe fixture values (one exact value per line) and
+whole files (`file:<glob>` lines).
 
 Note: the build VM's `git` wrapper quarantines `.git/hooks` in test repos, so a
 live `git commit` demo cannot run there — the hook itself is verified by direct

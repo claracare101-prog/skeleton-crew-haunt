@@ -209,3 +209,75 @@ test('clean file with --fix passes (exit 0) and creates no vault', t => {
   assert.match(r.stdout, /Clean/);
   assert.equal(fs.existsSync(VAULT(dir)), false);
 });
+
+// --- Entropy detector + allowlist (branch entropy-detector) -----------
+
+const FAKE_PAT = 'ghp_aB3x9QzRt7Yw2KmNp5Ls8Vj4Hd6Fg1';
+
+test('staged file with a bare high-entropy token blocks (exit 1)', t => {
+  const dir = makeRepo();
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  stage(dir, 'config.txt', `token = "${FAKE_PAT}"\n`);
+  const r = runHook(dir);
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /High-entropy secret/);
+  assert.match(r.stdout, /High: 1/);
+});
+
+test('--fix remediates a high-entropy token: exit 0, placeholder, vault 0600', t => {
+  const dir = makeRepo();
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  stage(dir, 'config.txt', `token = "${FAKE_PAT}"\n`);
+  const r = runHook(dir, ['--fix']);
+  assert.equal(r.status, 0);
+  assert.match(r.stdout, /AUTO-REMEDIATED/);
+  assert.match(r.stdout, /High-entropy secret/);
+  assert.doesNotMatch(r.stdout, new RegExp(FAKE_PAT));
+  assert.equal(fs.readFileSync(path.join(dir, 'config.txt'), 'utf8'), `token = "${PLACEHOLDER}"\n`);
+  const vault = readVault(dir);
+  assert.equal(vault.length, 1);
+  assert.equal(vault[0].value, FAKE_PAT);
+  assert.equal(vault[0].type, 'High-entropy secret');
+  assert.equal(fs.statSync(VAULT(dir)).mode & 0o777, 0o600);
+  // A later scan of the cleaned file stays clean: the placeholder is not
+  // high-entropy (3.84 bits/char) and is explicitly skipped.
+  const r2 = runHook(dir);
+  assert.equal(r2.status, 0);
+  assert.match(r2.stdout, /Clean/);
+});
+
+test('allowlist exact value silences a staged fixture token (exit 0)', t => {
+  const dir = makeRepo();
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(dir, 'fixtures'), { recursive: true });
+  stage(dir, '.security-ritual-allowlist', `# test fixture\n${FAKE_PAT}\n`);
+  stage(dir, 'fixtures/keys.txt', `token = "${FAKE_PAT}"\n`);
+  const r = runHook(dir);
+  assert.equal(r.status, 0);
+  assert.match(r.stdout, /Clean/);
+  // The allowlist file itself is staged too -- its listed value must not
+  // trip the scanner on the allowlist itself.
+  assert.doesNotMatch(r.stdout, /High-entropy secret/);
+});
+
+test('allowlist file: glob silences a staged fixture file (exit 0)', t => {
+  const dir = makeRepo();
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(dir, 'fixtures'), { recursive: true });
+  stage(dir, '.security-ritual-allowlist', 'file:fixtures/*\n');
+  stage(dir, 'fixtures/keys.txt', `token = "${FAKE_PAT}"\n`);
+  const r = runHook(dir);
+  assert.equal(r.status, 0);
+  assert.match(r.stdout, /Clean/);
+});
+
+test('allowlist does not silence a token in a non-matching file (exit 1)', t => {
+  const dir = makeRepo();
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(dir, 'src'), { recursive: true });
+  stage(dir, '.security-ritual-allowlist', 'file:fixtures/*\n');
+  stage(dir, 'src/app.js', `const token = "${FAKE_PAT}";\n`);
+  const r = runHook(dir);
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /High-entropy secret/);
+});

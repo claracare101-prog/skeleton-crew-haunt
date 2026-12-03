@@ -2,7 +2,7 @@
 // The skill is a pure function (no DOM), so it runs in plain node.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { scanText, HAUNTED_SAMPLE, ALL_DETECTORS } from '../skeleton-core/skills/spirit-scan.js';
+import { scanText, HAUNTED_SAMPLE, ALL_DETECTORS, ALL_DETECTORS_WITH_ENTROPY } from '../skeleton-core/skills/spirit-scan.js';
 import { HauntError } from '../skeleton-core/errors.js';
 
 test('haunted sample: exactly 5 findings, 3 High / 2 Medium', () => {
@@ -81,8 +81,9 @@ test('empty input throws HauntError SCAN_EMPTY', () => {
   assert.throws(() => scanText('   \n  '), err => err.code === 'SCAN_EMPTY');
 });
 
-test('detector battery: 11 detectors, every finding carries evidence + explain + fix', () => {
+test('detector battery: 13 detectors (11 regex + 2 entropy), every finding carries evidence + explain + fix', () => {
   assert.equal(ALL_DETECTORS.length, 11);
+  assert.equal(ALL_DETECTORS_WITH_ENTROPY.length, 13);
   const findings = scanText(HAUNTED_SAMPLE + '\n-----BEGIN PRIVATE KEY-----\nAKIAIOSFODNN7EXAMPLE');
   assert.ok(findings.length >= 7);
   for (const f of findings) {
