@@ -1,0 +1,1 @@
+{"description":"One lean agent skeleton, three haunted Halloween apps. Built with Kiro for Kiroween 2026.","name":"skeleton-crew-haunt","private":true,"scripts":{"test":"node --test tests/*.test.mjs"},"type":"module","version":"1.1.0"}

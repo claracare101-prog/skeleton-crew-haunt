@@ -177,3 +177,37 @@ spec tasks 16-19, this log. Devpost description was rewritten as a draft only
 (`~/workspace/bounties-other/kiroween/devpost-description-draft.md`) — the parent
 pastes it; the old approved "how Kiro was used" draft (1 Dec) is now outdated
 because it says hooks were NOT used, and the new draft supersedes it.
+
+## Step 16 — Jury round 2 fixes (3 Dec, after 5.6/10 verdict, bar 7.0)
+
+1. **Moon Omen clip + screenshots.** Playwright `recordVideo` silently drops the
+   file on this VM (its ffmpeg mux writes nothing even though the binary works),
+   so the clip was captured as a frame sequence (5 fps target, 90 frames) and
+   stitched with system ffmpeg at 3 fps: `moon-omen-clip.mp4`, 30.0 s, 88.9 KB.
+   Verified frame by frame: tonight Last Quarter, 2000-01-06 New Moon, Full Moon
+   chip, back to tonight. Zero console errors. Three fresh Devpost screenshots
+   (`devpost-shot-moon-omen.png`, `devpost-shot-app1-scan.png` with 5 findings,
+   `devpost-shot-app2-trivia.png` with Score 10) — all read back visually.
+   Clip + screenshots are handed to the parent for the Devpost upload (no login
+   from here).
+2. **"Build a 4th app in 10 minutes" guide + real LOC.** Measured with `wc -l`:
+   core engine 159 lines (6 modules), core skills 196, App 1 294 / App 2 430 /
+   App 3 314. Proof: App 1's `app.js` shrank 223 -> 148 lines when spirit-scan
+   moved into core. Guide added to README + a section in the bonus blog (which
+   now says three apps, not two).
+3. **Test suite + CI.** `spirit-scan` moved from App 1's `app.js` into
+   `skeleton-core/skills/spirit-scan.js` as a pure function (behaviour identical,
+   verified by the same headless checks). `tests/` has 13 node:test tests
+   (6 spirit-scan, 7 moon-omen), `npm test` 13/13, zero dependencies.
+   `.github/workflows/test.yml` (node --check all JS + npm test) is prepared in
+   the working tree but NOT pushed — the gh token has no workflow scope, the
+   parent pushes it via the GitHub web UI.
+4. **App 1 Markdown export.** "Export report (.md)" button downloads the scan
+   as a Markdown report (counts + every finding with evidence, explanation,
+   fix). Verified in headless Chromium: downloaded file contains all 5 findings
+   and the 3 High / 2 Medium counts.
+
+Verification (local, 3 Dec ~19:50 WIB): node --check all JS files OK, `npm test`
+13/13, headless Chromium regression 12/12 (App 1 sample scan + empty-scan safe
+error + export button, App 2 Q1 correct + next question + hunt "bat", App 3
+tonight + 2000-01-06 + Full Moon chip), zero console errors in all three apps.

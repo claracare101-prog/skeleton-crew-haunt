@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How I Built Two Haunted Apps From One Skeleton With Kiro CLI — Skeleton Crew</title>
-<meta name="description" content="How Skeleton Crew — one shared core, two haunted apps — was built with Kiro CLI on a free tier for Kiroween 2026.">
+<title>How I Built Three Haunted Apps From One Skeleton With Kiro CLI — Skeleton Crew</title>
+<meta name="description" content="How Skeleton Crew — one shared core, three haunted apps — was built with Kiro CLI on a free tier for Kiroween 2026.">
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -44,29 +44,33 @@
 <body>
 <main class="wrap">
   <a class="back" href="https://claracare101-prog.github.io/skeleton-crew-haunt/">&larr; Skeleton Crew</a>
-  <h1>How I Built Two Haunted Apps From One Skeleton With Kiro CLI</h1>
+  <h1>How I Built Three Haunted Apps From One Skeleton With Kiro CLI</h1>
   <p class="byline">Skeleton Crew &middot; Kiroween 2026 &middot; Built with Kiro CLI &middot;
     <a href="https://devpost.com/software/skeleton-crew-rbyloa">Devpost submission</a></p>
 
   <p>I entered Kiroween 2026 with a free Kiro tier — 50 credits a month — and no
-  budget for anything else. My entry, Skeleton Crew, is one shared core plus two
-  completely different apps built on top of it. Both are live, both were written
+  budget for anything else. My entry, Skeleton Crew, is one shared core plus three
+  completely different apps built on top of it. All three are live, all were written
   by Kiro CLI, and the whole thing nearly died five times before it worked.</p>
 
-  <h2>The idea: one skeleton, two faces</h2>
+  <h2>The idea: one skeleton, three faces</h2>
   <p>The Skeleton Crew category asks for a lean template plus two distinct
-  applications built from it. My concept, in Indonesian, was &ldquo;satu skeleton, dua
-  wajah berbeda&rdquo; — one skeleton, two different faces.</p>
+  applications built from it. My concept, in Indonesian, was &ldquo;satu skeleton, tiga
+  wajah berbeda&rdquo; — one skeleton, three different faces. I shipped a third app
+  after submitting, because the plugin slot proved it could hold one more.</p>
   <p>The skeleton is <code>skeleton-core</code>: one config, a small plugin/skill system, and
-  shared logging and error handling. The two faces:</p>
+  shared logging and error handling. The three faces:</p>
   <ul>
     <li><strong>Security Ritual</strong> — a haunted security scanner. Run the ritual, and it
       hunts for &ldquo;spirits&rdquo; in your setup.</li>
     <li><strong>Trivia Haunt</strong> — a Halloween trivia game.</li>
+    <li><strong>Moon Omen</strong> — a night-sky fortune reader. It reads tonight&rsquo;s moon
+      phase on load, or any date you pick. Its skill started as a stub plugin in
+      the core and was promoted into a full app — proof the plugin slot is real.</li>
   </ul>
   <p>Same core, no copy-pasted logic between the apps. A comparison table in the
   repo README shows what they share and where they differ, and I verified every
-  claim in that table by actually running both apps — not by trusting the docs.</p>
+  claim in that table by actually running all three apps — not by trusting the docs.</p>
 
   <h2>Spec first, code second</h2>
   <p>I did not start by asking Kiro to write code. I wrote the spec first, in
@@ -78,7 +82,22 @@
   <p>That is spec-driven development, and it is the whole reason this worked on a
   free tier. A tight spec means fewer sessions, fewer retries, fewer credits.
   Kiro implemented the core and both apps from the spec. I reviewed, ran, and
-  verified everything. Every line of code was written by Kiro CLI.</p>
+  verified everything. Every line of code was written by Kiro CLI. The third app
+  came later the same way: the moon-omen skill already lived in the core as a
+  plugin, so promoting it into Moon Omen meant writing a thin UI shell around
+  code that already worked — and a test suite (<code>npm test</code>, 13 tests, zero
+  dependencies) now guards the detector battery and the moon math.</p>
+
+  <h2>Build your own 4th app in 10 minutes</h2>
+  <p>The reusability claim, with real numbers (measured with <code>wc -l</code>): the
+  shared engine is 159 lines across 6 modules. App 1 is 294 lines total, App 2
+  is 430, App 3 is 314 — and none of them re-implements the engine. The proof:
+  App 1&rsquo;s <code>app.js</code> shrank from 223 lines to 148 when its detector battery
+  moved into the core as one shared skill.</p>
+  <p>To build a fourth app: copy <code>app-moon-omen/</code>, write one skill in
+  <code>skeleton-core/skills/</code> following the <code>{ name, triggers, run }</code>
+  contract, register it, wire two or three DOM ids, and skin it with the shared
+  theme tokens. Full steps and the line-count table are in the repo README.</p>
 
   <h2>What actually went wrong</h2>
   <p>The honest part: the build kept dying.</p>
@@ -98,9 +117,10 @@
   your budget. Every vague sentence in the spec becomes a wasted session later.</p>
 
   <h2>What I verified before submitting</h2>
-  <p>I made a rule for myself before submitting anything: never submit raw. Both
-  apps were run for real — a scan exercised in App 1, buttons clicked in App 2
-  — and both live URLs return 200 with the footer visible. The only console
+  <p>I made a rule for myself before submitting anything: never submit raw. All three
+  apps were run for real — a scan exercised in App 1 (and exported as a Markdown
+  report), buttons clicked in App 2, moon readings checked in App 3 — and all live
+  URLs return 200 with the footer visible. The only console
   error anywhere was a missing favicon. The <code>.kiro</code> folder sits at the repo
   root, unignored, so anyone can check the spec and the steering doc against
   what was actually built.</p>
@@ -110,6 +130,7 @@
     <ul>
       <li>Security Ritual: <a href="https://claracare101-prog.github.io/skeleton-crew-haunt/app-security-ritual/">claracare101-prog.github.io/skeleton-crew-haunt/app-security-ritual/</a></li>
       <li>Trivia Haunt: <a href="https://claracare101-prog.github.io/skeleton-crew-haunt/app-trivia-haunt/">claracare101-prog.github.io/skeleton-crew-haunt/app-trivia-haunt/</a></li>
+      <li>Moon Omen: <a href="https://claracare101-prog.github.io/skeleton-crew-haunt/app-moon-omen/">claracare101-prog.github.io/skeleton-crew-haunt/app-moon-omen/</a></li>
       <li>Demo video (shows how Kiro worked, not just the result): <a href="https://youtu.be/XBDnO89V_pg">youtu.be/XBDnO89V_pg</a></li>
       <li>Devpost submission: <a href="https://devpost.com/software/skeleton-crew-rbyloa">devpost.com/software/skeleton-crew-rbyloa</a></li>
       <li>Repo (specs, steering, build log): <a href="https://github.com/claracare101-prog/skeleton-crew-haunt">github.com/claracare101-prog/skeleton-crew-haunt</a></li>
@@ -117,7 +138,7 @@
   </div>
 
   <footer>
-    <p>Built with Kiro CLI for Kiroween 2026. One skeleton, two faces — and a
+    <p>Built with Kiro CLI for Kiroween 2026. One skeleton, three faces — and a
     build log full of resurrections.</p>
   </footer>
 </main>
