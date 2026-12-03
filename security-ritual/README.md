@@ -69,6 +69,22 @@ chmod +x .git/hooks/pre-commit
 - Test suite: `node --test tests/*.test.mjs` — 7 tests, including a real
   `git commit` trigger in both directions.
 
+## Keeping the copy in sync
+
+`app-security-ritual/pre-commit.mjs` and `skeleton-core/` inside this
+folder are **copies** of the repo's files, so the tarball is self-contained.
+Whenever the repo's hook or skill changes, re-copy before packing:
+
+```sh
+cp ../app-security-ritual/pre-commit.mjs app-security-ritual/pre-commit.mjs
+rm -rf skeleton-core && cp -r ../skeleton-core skeleton-core
+```
+
+(One known stale point: a sibling `--fix` auto-remediation change to the
+hook landed in the working tree after this package was cut — the copy here
+is the pre-`--fix` hook. Re-sync with the two commands above once that
+change is committed, then re-run `npm pack` + the tarball test.)
+
 ## Publishing status (not yet published)
 
 `security-ritual` is **available** on npm (registry returned 404 for the
