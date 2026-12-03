@@ -89,6 +89,19 @@ button:hover { background: var(--accent); color: var(--bg); }
 .fix { font-size: 0.8rem; color: var(--ok); }
 
 .log-panel { margin-top: 2rem; border: 1px solid var(--muted); padding: 0.6rem 1rem; }
+.hook-panel { margin-top: 1.2rem; border: 1px solid var(--muted); padding: 0.6rem 1rem; }
+.hook-panel p { color: var(--ink); font-size: 0.8rem; margin: 0.5rem 0; }
+.hook-panel pre {
+  background: var(--bg-raised);
+  color: var(--ok);
+  font-size: 0.72rem;
+  line-height: 1.6;
+  padding: 0.6rem 0.8rem;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.hook-panel code { color: var(--accent); }
 .log-header { color: var(--accent); letter-spacing: 0.1em; font-size: 0.75rem; margin-bottom: 0.4rem; text-transform: uppercase; }
 .log-output { color: var(--muted); font-size: 0.72rem; line-height: 1.6; max-height: 110px; overflow-y: auto; }
 .log-output .log-spirit { color: var(--accent); }

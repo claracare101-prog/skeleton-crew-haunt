@@ -211,3 +211,32 @@ Verification (local, 3 Dec ~19:50 WIB): node --check all JS files OK, `npm test`
 13/13, headless Chromium regression 12/12 (App 1 sample scan + empty-scan safe
 error + export button, App 2 Q1 correct + next question + hunt "bat", App 3
 tonight + 2000-01-06 + Full Moon chip), zero console errors in all three apps.
+
+## Step 17 — Jury round 3 fixes (3 Dec, after 6.2/10 verdict, bar 7.0)
+
+Round 3 said the polish ceiling is ~6.7 and the only road past 7.0 is a real
+problem feature, naming App 1 as a real pre-commit hook. Built exactly that:
+
+- **`app-security-ritual/pre-commit.mjs`** — the scanner as a git pre-commit
+  hook. Install: copy the file to `.git/hooks/pre-commit`, copy `skeleton-core/`
+  next to it, `chmod +x`. Every `git commit` scans staged files with the same
+  11-detector battery; any High finding blocks the commit (exit 1) with file,
+  finding, and evidence printed; Medium/Low only warn (exit 0). Manual mode:
+  `node pre-commit.mjs [file ...]`. Exit 2 when the hook itself fails. The skill
+  module is resolved from two candidate layouts (installed `.git/hooks/` and
+  in-repo `app-security-ritual/`), so the same file works in both places.
+- **Tests:** `tests/pre-commit.test.mjs` builds throwaway git repos and runs the
+  real hook: staged secret blocks (exit 1), clean passes, Medium-only warns,
+  nothing staged passes, explicit file arg works, installed layout works.
+  `npm test` now 19/19 (13 lama + 6 baru), zero dependencies.
+- **Discoverable:** App 1 page now has a "use it for real — pre-commit hook"
+  panel with the install commands; README has a matching section.
+- **VM limitation, honest:** this VM's `git` wrapper quarantines `.git/hooks`
+  in test repos ("repo hooks never run here"), so a live `git commit` demo
+  cannot run on this VM — the hook is verified by direct invocation in both
+  layouts instead. One test initially failed for exactly this reason (a `git
+  add` after the copy moved the hook away); fixed by staging before copying.
+
+Verification (local, 3 Dec ~20:05 WIB): node --check all JS OK, `npm test`
+19/19, headless Chromium regression App 1 (sample scan 5 + export button +
+hook panel, zero console errors). App 2/3 untouched since round 2 (12/12 then).

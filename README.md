@@ -29,6 +29,7 @@ skeleton-crew-haunt/
     index.html
     styles.css                extends tokens.css, monospace terminal look
     app.js                    imports spirit-scan skill from core, UI wiring, Markdown export
+    pre-commit.mjs            the scanner as a real git pre-commit hook (blocks on High)
 
   app-trivia-haunt/           App 2 - playful trivia + scavenger hunt
     index.html
@@ -142,5 +143,29 @@ npm test   # node:test, 13 tests, zero dependencies
 2 Medium), each planted issue alone, the other detectors, clean text, and the
 empty-input error. `tests/moon-omen.test.mjs` covers known phases (2000-01-06 =
 New Moon, 2000-01-21 = Full Moon, 2026-12-03 = Last Quarter), the walk across
-one lunar cycle, and the bad-date error. CI runs `node --check` on every JS file
+one lunar cycle, and the bad-date error. `tests/pre-commit.test.mjs` builds
+throwaway git repos and runs the real hook: staged secret blocks (exit 1),
+clean passes (exit 0), Medium-only warns (exit 0), installed layout works.
+CI runs `node --check` on every JS file
 plus `npm test` on every push (`.github/workflows/test.yml`).
+
+## Use App 1 for real: pre-commit hook
+
+The scanner is not just a demo page. `app-security-ritual/pre-commit.mjs`
+runs the same 11-detector battery on every `git commit`:
+
+```
+cp skeleton-crew-haunt/app-security-ritual/pre-commit.mjs .git/hooks/pre-commit
+cp -r skeleton-crew-haunt/skeleton-core .git/hooks/skeleton-core
+chmod +x .git/hooks/pre-commit
+```
+
+Any High finding (exposed API key, hardcoded password, private key, AWS key,
+wildcard CORS, default credentials, TLS off) blocks the commit with the file,
+finding, and evidence printed. Medium/Low only warn. `node pre-commit.mjs
+[file ...]` scans on demand (no args = staged files). Exit codes: 0 clean or
+warnings only, 1 blocked, 2 hook failed.
+
+Note: the build VM's `git` wrapper quarantines `.git/hooks` in test repos, so a
+live `git commit` demo cannot run there — the hook itself is verified by direct
+invocation in both layouts (19/19 tests, including the installed layout).

@@ -31,6 +31,17 @@
       <div class="log-header">ritual log</div>
       <div id="log-output" class="log-output"></div>
     </section>
+
+    <section class="hook-panel">
+      <div class="log-header">use it for real — pre-commit hook</div>
+      <p>Stop secrets before they are committed. In any repo:</p>
+      <pre>cp skeleton-crew-haunt/app-security-ritual/pre-commit.mjs .git/hooks/pre-commit
+cp -r skeleton-crew-haunt/skeleton-core .git/hooks/skeleton-core
+chmod +x .git/hooks/pre-commit</pre>
+      <p>Every <code>git commit</code> scans staged files with the same 11 detectors.
+      Any High finding blocks the commit; Medium/Low only warn.
+      <code>node pre-commit.mjs [file ...]</code> scans on demand.</p>
+    </section>
   </main>
   <footer class="site-footer">Built with Kiro for Kiroween 2026</footer>
   <script type="module" src="app.js"></script>
