@@ -97,6 +97,166 @@ export const CONFIG_DETECTORS = [
 
 export const ALL_DETECTORS = [...DETECTORS, ...URL_DETECTORS, ...CONFIG_DETECTORS];
 
+// --- Entropy analysis -------------------------------------------------
+// The 11 regex detectors only catch secrets that wear a known shape: a
+// labelled `api_key`, an AKIA prefix, a PEM header. A bare random token --
+// a GitHub PAT pasted without its label, a JWT segment, a generated
+// password -- matches no pattern at all, so the battery also measures the
+// string itself: Shannon entropy, bits of surprise per character. Random
+// base64 sits near 5; English prose around 4; a long ordinary word near 3.
+//
+// Two detectors, both function-based (they need the spans the regex battery
+// already claimed, so one secret is never reported twice):
+//   * High-entropy secret (High): a long mixed token that looks generated.
+//     A digit-bearing token needs entropy >= 4.3 at length >= 20 (a JWT
+//     segment measures 4.36); a letters-only token needs length >= 32 and
+//     entropy >= 4.5, so a long camelCase identifier (4.18) and the
+//     alphabet (4.70, but only 26 chars) stay clean.
+//   * Long hex string (Medium): 32+ hex chars at entropy >= 3.8. A hex
+//     string is usually a key -- or a checksum, a digest, a git SHA -- and
+//     the scanner cannot tell which, so it warns instead of blocking.
+// Candidates inside URLs and base64 data-URIs (embedded images) are never
+// flagged: a long URL path or a PNG is not a secret.
+
+export function shannonEntropy(s) {
+  const freq = new Map();
+  for (const c of s) freq.set(c, (freq.get(c) || 0) + 1);
+  let h = 0;
+  for (const n of freq.values()) {
+    const p = n / s.length;
+    h -= p * Math.log2(p);
+  }
+  return h;
+}
+
+const TOKEN_RE = /[A-Za-z0-9_\-+/=]{20,}/g;
+const URL_RE = /https?:\/\/[^\s"'<>]+/gi;
+const DATA_URI_RE = /data:[^\s;,]+;base64,[A-Za-z0-9+/=]+/gi;
+const ENTROPY_HIGH_THRESHOLD = 4.3;
+const ENTROPY_LETTERS_ONLY_MIN_LEN = 32;
+const ENTROPY_LETTERS_ONLY_THRESHOLD = 4.5;
+const HEX_MIN_LEN = 32;
+const HEX_THRESHOLD = 3.8;
+
+function matchSpans(text, re) {
+  const spans = [];
+  for (const m of text.matchAll(re)) spans.push({ start: m.index, end: m.index + m[0].length });
+  return spans;
+}
+
+function truncateEvidence(value) {
+  return value.length > 80 ? value.slice(0, 77) + '...' : value;
+}
+
+// Shared scan for both entropy detectors: returns { kind, value, index,
+// evidence } hits. `occupied` are the value spans the regex battery
+// already claimed -- a secret caught by a pattern is not re-reported here.
+function entropyHits(text, occupied) {
+  const blocked = [
+    ...matchSpans(text, URL_RE),
+    ...matchSpans(text, DATA_URI_RE),
+    ...(occupied || []),
+  ];
+  const overlaps = (start, end) => blocked.some(s => start < s.end && end > s.start);
+  const hits = [];
+  for (const m of text.matchAll(TOKEN_RE)) {
+    const value = m[0];
+    const start = m.index;
+    // Already cleaned by --fix: the ritual's own placeholder is not a secret.
+    if (value.includes('REMOVED-BY-SECURITY-RITUAL')) continue;
+    if (overlaps(start, start + value.length)) continue;
+    const h = shannonEntropy(value);
+    if (/^[0-9a-fA-F]+$/.test(value)) {
+      if (value.length >= HEX_MIN_LEN && h >= HEX_THRESHOLD) {
+        hits.push({ kind: 'hex', value, index: start, evidence: truncateEvidence(value) });
+      }
+      continue;
+    }
+    const hasDigit = /[0-9]/.test(value);
+    const classes = [/[A-Z]/, /[a-z]/, /[0-9]/].filter(rx => rx.test(value)).length;
+    const isSecret = hasDigit
+      ? h >= ENTROPY_HIGH_THRESHOLD && classes >= 2
+      : value.length >= ENTROPY_LETTERS_ONLY_MIN_LEN && h >= ENTROPY_LETTERS_ONLY_THRESHOLD && classes >= 2;
+    if (isSecret) {
+      hits.push({ kind: 'token', value, index: start, evidence: truncateEvidence(value) });
+    }
+  }
+  return hits;
+}
+
+export const ENTROPY_DETECTORS = [
+  {
+    type: 'High-entropy secret',
+    severity: 'High',
+    scan: (text, ctx) => entropyHits(text, ctx.spans).filter(h => h.kind === 'token'),
+    explain: 'A long string with near-random character distribution was found -- it looks like a generated token or key, even though it matches no known secret format.',
+    fix: 'If this is a real credential, move it to an environment variable or a secrets manager and rotate it. If it is a test fixture, add the exact value to .security-ritual-allowlist.',
+  },
+  {
+    type: 'Long hex string',
+    severity: 'Medium',
+    scan: (text, ctx) => entropyHits(text, ctx.spans).filter(h => h.kind === 'hex'),
+    explain: 'A long hexadecimal string was found. It may be a key -- or a checksum, a digest, or a git SHA, which the scanner cannot tell apart.',
+    fix: 'Check whether this is a credential. If it is only a hash or digest, suppress the file with a file: rule in .security-ritual-allowlist.',
+  },
+];
+
+// The full battery: 11 regex detectors + 2 entropy detectors = 13.
+export const ALL_DETECTORS_WITH_ENTROPY = [...ALL_DETECTORS, ...ENTROPY_DETECTORS];
+
+// --- Allowlist --------------------------------------------------------
+// A project can keep `.security-ritual-allowlist` at the repo root, one
+// rule per line. `#` comments and blank lines are ignored.
+//   <exact secret value>  -- suppress any finding whose value equals it
+//   file:<glob>           -- suppress every finding in files matching the
+//                            glob (repo-relative; * = any chars except /,
+//                            ** = any chars, ? = one char except /)
+// An allowlist is a trust decision: a value listed here is never reported,
+// even if it is a real secret. Use it for test fixtures and known-safe
+// example values only, and review changes to the file like code. The
+// allowlist file itself is scanned like any other file -- its listed values
+// are suppressed by the value rule, so listing a fixture does not trip the
+// scanner on the allowlist itself.
+export function parseAllowlist(content) {
+  const values = [];
+  const fileGlobs = [];
+  if (typeof content !== 'string') return { values, fileGlobs };
+  for (const raw of content.split('\n')) {
+    const line = raw.trim();
+    if (!line || line.startsWith('#')) continue;
+    if (line.startsWith('file:')) {
+      const glob = line.slice(5).trim();
+      if (glob) fileGlobs.push(glob);
+    } else {
+      values.push(line);
+    }
+  }
+  return { values, fileGlobs };
+}
+
+function globToRegExp(glob) {
+  let out = '^';
+  for (let i = 0; i < glob.length; i++) {
+    const c = glob[i];
+    if (c === '*') {
+      if (glob[i + 1] === '*') { out += '.*'; i++; }
+      else out += '[^/]*';
+    } else if (c === '?') out += '[^/]';
+    else out += c.replace(/[.+^${}()|[\]\\]/g, '\\$&');
+  }
+  return new RegExp(out + '$');
+}
+
+export function isAllowlisted(finding, allowlist, filePath) {
+  if (!allowlist) return false;
+  if (Array.isArray(allowlist.values) && allowlist.values.includes(finding.value)) return true;
+  if (filePath && Array.isArray(allowlist.fileGlobs)) {
+    const rel = String(filePath).replace(/^\.\//, '');
+    if (allowlist.fileGlobs.some(g => globToRegExp(g).test(rel))) return true;
+  }
+  return false;
+}
+
 // One-click haunted sample: a deploy config with 5 planted issues
 // (exposed API key, hardcoded password, debug on, IP-address webhook,
 // wildcard CORS) so a first-time visitor sees the value in one click.
@@ -119,12 +279,34 @@ export const REMEDIATION_PLACEHOLDER = '***REMOVED-BY-SECURITY-RITUAL***';
 
 // scanText: run every detector over the text, return the findings list.
 // Throws HauntError SCAN_EMPTY for empty input.
-export function scanText(text) {
+// options: { allowlist, filePath } -- the hook passes the parsed
+// `.security-ritual-allowlist` plus the file's repo-relative path; findings
+// the allowlist covers are never returned.
+export function scanText(text, options = {}) {
   if (typeof text !== 'string' || !text.trim()) {
     throw new HauntError('Nothing to scan -- the text is empty.', 'SCAN_EMPTY', {});
   }
+  const allowlist = options.allowlist || null;
+  const filePath = options.filePath || '';
   const findings = [];
-  for (const det of ALL_DETECTORS) {
+  for (const det of ALL_DETECTORS_WITH_ENTROPY) {
+    if (typeof det.scan === 'function') {
+      // Entropy detectors run after the regex battery, with its claimed
+      // value spans, so one secret is never reported twice.
+      const spans = findings.map(f => ({ start: f.index, end: f.index + f.value.length }));
+      for (const hit of det.scan(text, { spans })) {
+        findings.push({
+          type: det.type,
+          severity: det.severity,
+          evidence: hit.evidence,
+          explain: det.explain,
+          fix: det.fix,
+          value: hit.value,
+          index: hit.index,
+        });
+      }
+      continue;
+    }
     const rx = new RegExp(det.pattern.source, det.pattern.flags);
     let m;
     while ((m = rx.exec(text)) !== null) {
@@ -151,6 +333,7 @@ export function scanText(text) {
     }
   }
   logger.info('spirit-scan complete', { count: findings.length });
+  if (allowlist) return findings.filter(f => !isAllowlisted(f, allowlist, filePath));
   return findings;
 }
 

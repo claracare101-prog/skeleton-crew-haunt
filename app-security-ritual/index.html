@@ -38,7 +38,7 @@
       <pre>cp skeleton-crew-haunt/app-security-ritual/pre-commit.mjs .git/hooks/pre-commit
 cp -r skeleton-crew-haunt/skeleton-core .git/hooks/skeleton-core
 chmod +x .git/hooks/pre-commit</pre>
-      <p>Every <code>git commit</code> scans staged files with the same 11 detectors.
+      <p>Every <code>git commit</code> scans staged files with the same 13 detectors.
       Any High finding blocks the commit; Medium/Low only warn.
       <code>node pre-commit.mjs [file ...]</code> scans on demand.</p>
       <p>Don't want to clean it by hand? The hook can clean the secret for you —

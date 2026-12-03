@@ -9,10 +9,10 @@ npx github:claracare101-prog/skeleton-crew-haunt#main
 
 From the Skeleton Crew Kiroween 2026 entry
 ([skeleton-crew-haunt](https://github.com/claracare101-prog/skeleton-crew-haunt)):
-the scanner is the same 11-detector `spirit-scan` skill the web app uses —
+the scanner is the same 13-detector `spirit-scan` skill the web app uses —
 exposed API keys, hardcoded passwords, private key blocks, AWS-style keys,
 plain-HTTP / IP / shortener URLs, debug mode, wildcard CORS, default
-credentials, TLS verification off. Any **High** finding blocks the commit
+credentials, TLS verification off, high-entropy tokens, long hex strings. Any **High** finding blocks the commit
 (exit 1); Medium/Low only warn (exit 0).
 
 ## Install
@@ -82,12 +82,27 @@ rm -rf skeleton-core && cp -r ../skeleton-core skeleton-core
 ```
 
 (Sync status, 3 Dec 2026: the copy here is in sync with the `--fix` hook
-— verified with `diff` against `app-security-ritual/pre-commit.mjs`,
-`npm test` 34/34, and a tarball install + real `git commit` E2E (fake
-secret blocked, clean commit passes, `--fix` quarantines the original to a
-0600 vault and commits the placeholder). Re-sync with the two commands
-above whenever the repo's hook or skill changes, then re-run `npm pack` +
-the tarball test.)
++ entropy detectors — verified with `diff` against
+`app-security-ritual/pre-commit.mjs`, `npm test` 51/51, and a tarball
+install + real `git commit` E2E (fake secret blocked, clean commit passes,
+`--fix` quarantines the original to a 0600 vault and commits the
+placeholder). Re-sync with the two commands above whenever the repo's hook
+or skill changes, then re-run `npm pack` + the tarball test.)
+
+## Entropy detection and the allowlist
+
+Two detectors measure the string itself (Shannon entropy) instead of
+matching a known shape: **High-entropy secret** (High, blocks) catches a
+bare generated token — a GitHub PAT with no `api_key` label, a JWT segment
+— and is remediable by `--fix` like an API key; **Long hex string**
+(Medium, warns) flags 32+ hex chars that may be a key or just a checksum.
+URLs, base64 data-URIs, and the `--fix` placeholder are never flagged.
+
+A project can silence known-safe values with `.security-ritual-allowlist`
+at the repo root: one exact value per line, or `file:<glob>` to silence
+whole files. An allowlist entry is a trust decision — review changes to
+the file like code. Full details in the repo's
+`docs/auto-remediation.md`.
 
 ## Publishing status (not yet published)
 
